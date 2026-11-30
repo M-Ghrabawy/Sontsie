@@ -1,0 +1,6 @@
+{
+  "name": "RoofRay",
+  "description": "Rooftop solar pre-feasibility tool for solar installers and energy engineers in Egypt.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

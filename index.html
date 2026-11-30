@@ -1,0 +1,4200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sontsie — Rooftop Solar Pre-Feasibility</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect width='28' height='28' rx='6' fill='%230F172A'/%3E%3Ccircle cx='14' cy='13.5' r='4.5' fill='%23F5A524'/%3E%3Cpath d='M14 5.2V7M8.1 7.6L9.4 8.9M19.9 7.6L18.6 8.9M6 13.5H7.8M20.2 13.5H22' stroke='%23F5A524' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M4.5 21L14 13.5L23.5 21V24H4.5V21Z' fill='%230F172A'/%3E%3Cpath d='M4.5 21L14 13.5L23.5 21' stroke='%23F5A524' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="description" content="Rooftop solar pre-feasibility tool for solar installers and energy engineers in Egypt." />
+  <meta property="og:title" content="Sontsie — Rooftop Solar Pre-Feasibility" />
+  <meta property="og:description" content="Enter the roof and the bill. Sontsie returns system size, savings and payback in ten seconds." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --sun: #F5A524;
+      --sun-deep: #B45309;
+      --sun-large: #D97706;
+      --sun-soft: #FFD37A;
+      --sun-wash: #FFFBEB;
+      --ink: #0F172A;
+      --slate: #475569;
+      --muted: #64748B;
+      --mist: #F8FAFC;
+      --white: #FFFFFF;
+      --line: #E2E8F0;
+      --line-dark: #CBD5E1;
+      --go: #10B981;
+      --go-bg: #ECFDF5;
+      --go-border: #A7F3D0;
+      --go-ink: #065F46;
+      --hold: #F59E0B;
+      --hold-bg: #FFFBEB;
+      --hold-border: #FDE68A;
+      --hold-ink: #92400E;
+      --stop: #EF4444;
+      --stop-bg: #FEF2F2;
+      --stop-ink: #991B1B;
+      --grey-bg: #F1F5F9;
+      --grey-border: #CBD5E1;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius-card: 16px;
+      --radius-input: 12px;
+      --radius-pill: 999px;
+      --font-sans: "Noto Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--slate);
+      background: var(--mist);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      left: 0;
+      top: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      pointer-events: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 1px solid var(--sun);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--sun);
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: box-shadow 180ms ease-out;
+    }
+
+    .topbar.scrolled {
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .topbar-tagline {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-text {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 12px;
+      min-height: 44px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 160ms ease-out, background-color 160ms ease-out;
+    }
+
+    .btn-text:hover {
+      color: var(--ink);
+      background: var(--mist);
+    }
+
+    .reset-confirm {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--mist);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+
+    .reset-confirm.open {
+      display: flex;
+    }
+
+    .reset-confirm-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .btn-mini {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--line-dark);
+    }
+
+    .btn-mini.danger {
+      background: var(--stop-bg);
+      border-color: #FECACA;
+      color: var(--stop-ink);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 32px 0 20px;
+      max-width: 720px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 40px;
+      line-height: 44px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .hero-sub {
+      margin: 0 0 6px;
+      font-size: 17px;
+      line-height: 26px;
+      color: var(--slate);
+    }
+
+    .hero-note {
+      margin: 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+
+    /* Cards */
+    .card {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
+      transition: transform 160ms ease-out, border-color 160ms ease-out;
+    }
+
+    .card-interactive:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-dark);
+    }
+
+    /* Top Results Dashboard Summary Card */
+    .results-dashboard {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      min-width: 0;
+      max-width: 100%;
+      transition: opacity 180ms ease-out;
+    }
+
+    .results-dashboard.is-dimmed {
+      opacity: 0.4;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .results-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 22px;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .results-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      appearance: none;
+      background: var(--white);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 150ms ease-out, background-color 150ms ease-out;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--line-dark);
+      background: var(--mist);
+    }
+
+    /* Large Full-Width Verdict Banner */
+    .verdict-banner {
+      width: 100%;
+      padding: 20px 24px;
+      border-radius: 14px;
+      border: 1px solid var(--grey-border);
+      background: var(--grey-bg);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background-color 200ms ease-out, border-color 200ms ease-out;
+    }
+
+    .verdict-banner[data-tone="green"] {
+      background: var(--go-bg);
+      border-color: var(--go-border);
+    }
+
+    .verdict-banner[data-tone="amber"] {
+      background: var(--hold-bg);
+      border-color: var(--hold-border);
+    }
+
+    .verdict-banner[data-tone="grey"] {
+      background: var(--grey-bg);
+      border-color: var(--grey-border);
+    }
+
+    .verdict-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .verdict-headline {
+      margin: 0;
+      font-size: 26px;
+      line-height: 32px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .verdict-banner[data-tone="green"] .verdict-headline {
+      color: var(--go-ink);
+    }
+
+    .verdict-banner[data-tone="amber"] .verdict-headline {
+      color: var(--hold-ink);
+    }
+
+    .verdict-sub-tag {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    .verdict-summary-line {
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .surplus-note {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--sun-wash);
+      border: 1px solid var(--sun-soft);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 19px;
+      margin-bottom: 16px;
+    }
+
+    .empty-banner {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--mist);
+      border: 1px dashed var(--line-dark);
+      color: var(--slate);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    /* Six Key Numbers Grid: 3-up desktop, 2-up tablet, 1-up <420px */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 419px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--mist);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      transition: transform 160ms ease-out, border-color 160ms ease-out;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-dark);
+    }
+
+    .kpi-card.is-primary {
+      background: var(--white);
+      border-color: var(--line-dark);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-val {
+      font-size: 30px;
+      line-height: 36px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-val.is-sun {
+      color: var(--sun-large);
+    }
+
+    .kpi-unit {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi-caption {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--muted);
+    }
+
+    .results-dashboard.is-empty .kpi-val,
+    .results-dashboard.is-empty .kpi-unit {
+      color: #94A3B8;
+    }
+
+    .results-meta {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--slate);
+    }
+
+    .meta-inline-tip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Workspace Grid directly below summary: Left Roof Visual + Right Inputs */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .workspace-visual-col {
+      grid-column: span 5 / span 5;
+      min-width: 0;
+    }
+
+    .workspace-inputs-col {
+      grid-column: span 7 / span 7;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    @media (min-width: 901px) {
+      .visual-sticky {
+        position: sticky;
+        top: 80px;
+      }
+    }
+
+    /* Interactive Roof Visual Card */
+    .roof-visual-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .roof-visual-title {
+      margin: 0;
+      font-size: 17px;
+      line-height: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .step-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .roof-visual-stage {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--mist);
+      overflow: hidden;
+    }
+
+    .roof-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .roof-visual-caption {
+      margin: 12px 0 0;
+      font-size: 13px;
+      line-height: 19px;
+      color: var(--slate);
+    }
+
+    /* Step Headers & Inputs */
+    .step-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .fields-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .fields-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .fields-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .input-control, .select-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-input);
+      transition: border-color 150ms ease-out;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .input-control.has-suffix-short {
+      padding-right: 44px;
+    }
+
+    .input-control.has-suffix-med {
+      padding-right: 58px;
+    }
+
+    .input-control.has-suffix-wide {
+      padding-right: 88px;
+    }
+
+    .input-control:hover, .select-control:hover {
+      border-color: var(--line-dark);
+    }
+
+    .input-control[aria-invalid="true"] {
+      border-color: var(--stop);
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-control {
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .field-helper {
+      margin: 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--muted);
+    }
+
+    .field-hint {
+      margin: 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--sun-deep);
+      font-weight: 500;
+    }
+
+    .field-error {
+      margin: 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--stop-ink);
+      font-weight: 600;
+    }
+
+    /* Slider + Number combo (Usable share min-width 150px fix) */
+    .slider-combo-usable {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(150px, 160px);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .usable-num-wrap, #inputUsableNum {
+      min-width: 150px;
+    }
+
+    .slider-combo-tilt {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .tilt-badge-val {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-input);
+      background: var(--mist);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .range-input {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      accent-color: var(--sun);
+      cursor: pointer;
+      background: transparent;
+    }
+
+    /* Segmented & Orientation Controls */
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--mist);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-input);
+    }
+
+    .orientation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      background: var(--mist);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-input);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+
+    .seg-btn[aria-checked="true"] {
+      background: var(--white);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Tooltip Trigger (display: none when inactive so zero mobile overflow) */
+    .tip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .tip-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .tip-btn:hover {
+      color: var(--ink);
+      border-color: var(--line-dark);
+    }
+
+    .tip-bubble {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 6px);
+      width: 220px;
+      padding: 8px 10px;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 12px;
+      line-height: 17px;
+      font-weight: 400;
+      border-radius: 8px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .tip-wrap:hover .tip-bubble,
+    .tip-wrap:focus-within .tip-bubble {
+      display: block;
+    }
+
+    /* Open Sections (Monthly Chart & Scenario Comparison) */
+    .section {
+      margin-top: 40px;
+    }
+
+    .section-head {
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--slate);
+    }
+
+    /* Scenarios */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .scenario-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      transition: transform 160ms ease-out, border-color 160ms ease-out;
+    }
+
+    .scenario-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-dark);
+    }
+
+    .scenario-card.is-base {
+      border-color: var(--sun);
+      background: linear-gradient(180deg, var(--sun-wash) 0%, var(--white) 38%);
+    }
+
+    .scenario-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scenario-title {
+      margin: 0;
+      font-size: 17px;
+      line-height: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .verdict-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .verdict-chip[data-tone="green"] {
+      background: var(--go);
+      color: #052E16;
+    }
+
+    .verdict-chip[data-tone="amber"] {
+      background: var(--hold);
+      color: var(--ink);
+    }
+
+    .verdict-chip[data-tone="grey"] {
+      background: #E2E8F0;
+      color: var(--ink);
+    }
+
+    .scenario-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scenario-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .scenario-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .scenario-k {
+      color: var(--slate);
+    }
+
+    .scenario-v {
+      font-weight: 700;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .scenario-summary {
+      margin: 14px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Advanced Details Accordion */
+    .adv-wrapper {
+      margin-top: 40px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .adv-main-toggle {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 20px 24px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      border-radius: var(--radius-card);
+      transition: background-color 150ms ease-out;
+    }
+
+    .adv-main-toggle:hover {
+      background: var(--mist);
+    }
+
+    .adv-toggle-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+
+    .adv-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 180ms ease-out;
+    }
+
+    .adv-main-toggle[aria-expanded="true"] .adv-chevron {
+      transform: rotate(180deg);
+    }
+
+    .adv-main-body {
+      border-top: 1px solid var(--line);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .adv-sub-block {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .adv-sub-block + .adv-sub-block {
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    .adv-sub-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .adv-sub-desc {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 19px;
+      color: var(--muted);
+    }
+
+    /* Sensitivity Matrix */
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+    }
+
+    .sens-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      min-width: 480px;
+    }
+
+    .sens-table th {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--slate);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .sens-table th.row-head {
+      text-align: right;
+      white-space: nowrap;
+      padding-right: 12px;
+    }
+
+    .sens-cell {
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 700;
+    }
+
+    .sens-cell.tone-green {
+      background: var(--go-bg);
+      color: var(--go-ink);
+    }
+
+    .sens-cell.tone-amber {
+      background: var(--hold-bg);
+      color: var(--hold-ink);
+    }
+
+    .sens-cell.tone-red {
+      background: var(--stop-bg);
+      color: var(--stop-ink);
+    }
+
+    .sens-cell.tone-grey {
+      background: var(--mist);
+      color: var(--slate);
+    }
+
+    .sens-cell.is-current {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+
+    .sens-note {
+      margin: 14px 0 0;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .sens-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sens-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Assumptions Grid */
+    .assumptions-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .assumptions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .assumption-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .assumption-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .assumption-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--mist);
+      border: 1px solid var(--line);
+      color: var(--slate);
+      white-space: nowrap;
+    }
+
+    .chip.is-edited {
+      background: var(--sun-wash);
+      border-color: var(--sun-soft);
+      color: var(--sun-deep);
+    }
+
+    .icon-reset {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: color 150ms ease-out, background-color 150ms ease-out;
+    }
+
+    .icon-reset:hover {
+      color: var(--ink);
+      background: var(--mist);
+    }
+
+    .link-btn {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sun-deep);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+
+    .link-btn:hover {
+      color: var(--ink);
+    }
+
+    /* Charts */
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chart-inline-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: var(--ink);
+      color: var(--white);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 18px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+      white-space: nowrap;
+      max-width: calc(100% - 16px);
+      z-index: 15;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .cons-line-layer {
+      display: none;
+    }
+
+    @media (max-width: 639px) {
+      .cons-bar-layer {
+        display: none;
+      }
+      .cons-line-layer {
+        display: block;
+      }
+      .chart-tooltip {
+        white-space: normal;
+      }
+    }
+
+    @keyframes barGrow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    .bar-anim {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: barGrow 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Method Block */
+    .method-copy {
+      margin: 0 0 16px;
+      max-width: 72ch;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--slate);
+    }
+
+    .assumptions-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 24px;
+    }
+
+    .asum-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 20px;
+    }
+
+    .asum-k {
+      color: var(--muted);
+    }
+
+    .asum-v {
+      color: var(--ink);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 56px;
+      padding: 28px 0 40px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-disclaimer {
+      margin: 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--slate);
+      max-width: 72ch;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-tagline {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 160ms ease-out, transform 160ms ease-out;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .fade-reset {
+      animation: fadeSoft 240ms ease-out;
+    }
+
+    @keyframes fadeSoft {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Breakpoints */
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .workspace-visual-col, .workspace-inputs-col {
+        grid-column: span 1 / span 1;
+      }
+      .assumptions-grid, .assumptions-summary-grid, .fields-row-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 16px;
+      }
+      .topbar-tagline {
+        display: none;
+      }
+      .container {
+        padding: 0 16px 40px;
+      }
+      .hero {
+        padding: 24px 0 18px;
+      }
+      .hero h1 {
+        font-size: 32px;
+        line-height: 36px;
+      }
+      .card, .results-dashboard, .adv-main-body {
+        padding: 16px;
+      }
+      .adv-main-toggle {
+        padding: 16px;
+      }
+      .verdict-banner {
+        padding: 16px;
+      }
+      .verdict-headline {
+        font-size: 22px;
+        line-height: 28px;
+      }
+      .fields-row-2, .fields-row-3, .assumptions-grid, .assumptions-summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .scenario-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 12px;
+        padding-bottom: 8px;
+      }
+      .scenario-card {
+        flex: 0 0 82%;
+        scroll-snap-align: start;
+      }
+      .scenario-card.is-base {
+        order: -1;
+      }
+      .kpi-val {
+        font-size: 24px;
+        line-height: 30px;
+      }
+    }
+
+    /* Print Summary (One-Page A4 Report) */
+    .print-header, .print-inputs-summary, .print-assumptions-summary {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #FFFFFF;
+        color: #0F172A;
+        font-size: 10.5pt;
+        line-height: 1.38;
+      }
+      .topbar, .hero, .workspace-grid, .results-actions,
+      .section-scenarios, .adv-wrapper, .toast, .tip-wrap {
+        display: none !important;
+      }
+      .print-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #CBD5E1;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      .results-dashboard {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+        margin-bottom: 12px;
+      }
+      .verdict-banner {
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px;
+      }
+      .kpi-card {
+        padding: 8px 10px;
+        box-shadow: none;
+      }
+      .kpi-val {
+        font-size: 14pt;
+        line-height: 1.2;
+      }
+      .print-inputs-summary, .print-assumptions-summary {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px 10px;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+        font-size: 9pt;
+      }
+      .print-block-title {
+        grid-column: 1 / -1;
+        font-weight: 700;
+        font-size: 9.5pt;
+        color: #0F172A;
+        border-bottom: 1px solid #E2E8F0;
+        padding-bottom: 3px;
+        margin-bottom: 2px;
+      }
+      .section-monthly {
+        margin-top: 10px !important;
+        page-break-inside: avoid;
+      }
+      .section-monthly .card {
+        box-shadow: none;
+        padding: 8px 10px;
+      }
+      .cons-bar-layer {
+        display: block !important;
+      }
+      .cons-line-layer {
+        display: none !important;
+      }
+      .container {
+        max-width: none;
+        padding: 0;
+      }
+      .footer {
+        margin-top: 10px;
+        padding: 8px 0 0;
+        font-size: 8.5pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="Sontsie home">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#0F172A" />
+          <circle cx="14" cy="13.5" r="4.5" fill="#F5A524" />
+          <path d="M14 5.2V7M8.1 7.6L9.4 8.9M19.9 7.6L18.6 8.9M6 13.5H7.8M20.2 13.5H22" stroke="#F5A524" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M4.5 21L14 13.5L23.5 21V24H4.5V21Z" fill="#0F172A" />
+          <path d="M4.5 21L14 13.5L23.5 21" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-name">Sontsie</span>
+      </a>
+      <span class="topbar-tagline">Rooftop solar pre-feasibility</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn-text" id="resetTriggerBtn">Reset</button>
+        <div class="reset-confirm" id="resetConfirmBox" role="region" aria-label="Confirm reset">
+          <span class="reset-confirm-label">Reset defaults?</span>
+          <button type="button" class="btn-mini danger" id="resetConfirmBtn">Confirm</button>
+          <button type="button" class="btn-mini" id="resetCancelBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Print-only Header -->
+    <div class="print-header">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#0F172A" />
+          <circle cx="14" cy="13.5" r="4.5" fill="#F5A524" />
+          <path d="M14 5.2V7M8.1 7.6L9.4 8.9M19.9 7.6L18.6 8.9M6 13.5H7.8M20.2 13.5H22" stroke="#F5A524" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M4.5 21L14 13.5L23.5 21V24H4.5V21Z" fill="#0F172A" />
+          <path d="M4.5 21L14 13.5L23.5 21" stroke="#F5A524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-name">Sontsie — Pre-feasibility summary</span>
+      </div>
+      <span id="printDate" class="tabular"></span>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <h1>Is this roof worth a visit?</h1>
+      <p class="hero-sub">Enter the roof and the bill. Sontsie returns system size, savings and payback in ten seconds.</p>
+      <p class="hero-note">No signup. Figures are pre-feasibility estimates.</p>
+    </section>
+
+    <!-- Results Dashboard at the TOP -->
+    <section class="results-dashboard" id="resultsPanel" aria-live="polite" aria-atomic="false">
+      <div class="results-header">
+        <h2 class="results-title">Pre-feasibility summary</h2>
+        <div class="results-actions">
+          <button type="button" class="btn-outline" id="copySummaryBtn">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Copy summary</span>
+          </button>
+          <button type="button" class="btn-outline" id="printSummaryBtn">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6V2.5h8V6M4 11.5H2.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="4" y="9.5" width="8" height="4.5" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span>Print summary</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-banner hidden" id="emptyBanner">Fill the roof and the bill to see the numbers.</div>
+
+      <!-- Large Verdict Banner -->
+      <div class="verdict-banner" id="verdictBox" data-tone="green">
+        <div class="verdict-top-row">
+          <p class="verdict-headline" id="verdictBadge" role="status">Worth a site visit</p>
+          <span class="verdict-sub-tag" id="verdictReasonShort">This roof pays back in under six years. Book the survey.</span>
+        </div>
+        <p class="verdict-summary-line tabular" id="verdictPlainSummary">A 63.6 kWp system saves about 240,000 EGP a year and pays back in 5 years 10 months.</p>
+      </div>
+
+      <div class="surplus-note hidden" id="surplusNote"></div>
+
+      <!-- Six Key Numbers in an organized 3-up / 2-up / 1-up grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card is-primary">
+          <span class="kpi-label">System size</span>
+          <div class="kpi-value-row">
+            <span class="kpi-val is-sun tabular" id="kpiSizeVal">63.6</span>
+            <span class="kpi-unit" id="kpiSizeUnit">kWp</span>
+          </div>
+          <span class="kpi-caption tabular" id="kpiSizeCap">116 panels × 550 W</span>
+        </div>
+
+        <div class="kpi-card is-primary">
+          <span class="kpi-label">Yearly production</span>
+          <div class="kpi-value-row">
+            <span class="kpi-val tabular" id="kpiProdVal">104,058</span>
+            <span class="kpi-unit" id="kpiProdUnit">kWh</span>
+          </div>
+          <span class="kpi-caption tabular" id="kpiProdCap">about 8,671 kWh per month</span>
+        </div>
+
+        <div class="kpi-card is-primary">
+          <span class="kpi-label">Yearly savings</span>
+          <div class="kpi-value-row">
+            <span class="kpi-val is-sun tabular" id="kpiSavVal">240,000</span>
+            <span class="kpi-unit" id="kpiSavUnit">EGP</span>
+          </div>
+          <span class="kpi-caption tabular" id="kpiSavCap">covers 108 percent of the bill, surplus 8,058 kWh</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Payback</span>
+          <div class="kpi-value-row">
+            <span class="kpi-val tabular" id="kpiPayVal">5 yr 10 mo</span>
+            <span class="kpi-unit" id="kpiPayUnit"></span>
+          </div>
+          <span class="kpi-caption tabular" id="kpiPayCap">over a 25-year system life</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">CO2 avoided</span>
+          <div class="kpi-value-row">
+            <span class="kpi-val tabular" id="kpiCo2Val">46.8</span>
+            <span class="kpi-unit" id="kpiCo2Unit">t/yr</span>
+          </div>
+          <span class="kpi-caption tabular" id="kpiCo2Cap">about 1,171 t over 25 years</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Lifetime savings</span>
+          <div class="kpi-value-row">
+            <span class="kpi-val tabular" id="kpiLifeVal">5.7</span>
+            <span class="kpi-unit" id="kpiLifeUnit">M EGP</span>
+          </div>
+          <span class="kpi-caption tabular" id="kpiLifeCap">at today's prices, 0.5 percent degradation</span>
+        </div>
+      </div>
+
+      <div class="results-meta tabular">
+        <span class="meta-inline-tip">
+          <span id="metaOrientLoss">Orientation loss: 0%</span>
+          <span class="tip-wrap">
+            <button type="button" class="tip-btn" aria-label="Orientation loss info" aria-describedby="orientLossTip">?</button>
+            <span class="tip-bubble" role="tooltip" id="orientLossTip">Yield reduction from panel compass direction and tilt angle relative to 30° South.</span>
+          </span>
+        </span>
+        <span id="metaBillCov">Bill coverage: 108%</span>
+        <span id="metaCapex">System cost: 1,400,000 EGP</span>
+      </div>
+    </section>
+
+    <!-- Print-only Inputs & Assumptions tables -->
+    <div class="print-inputs-summary" id="printInputsSummary"></div>
+    <div class="print-assumptions-summary" id="printAssumptionsSummary"></div>
+
+    <!-- Interactive Roof Visual + Editable Inputs directly below -->
+    <section class="workspace-grid" id="calculatorRoot" novalidate>
+      <!-- Left: Interactive Roof & Sun-Path Diagram -->
+      <div class="workspace-visual-col">
+        <div class="card visual-sticky">
+          <div class="roof-visual-head">
+            <h2 class="roof-visual-title">Roof &amp; sun view</h2>
+            <span class="step-kicker tabular" id="roofVisualBadge">South · 30° tilt</span>
+          </div>
+          <div class="roof-visual-stage">
+            <svg class="roof-svg" id="roofVisualSvg" viewBox="0 0 560 310" role="img" aria-label="Top-down roof diagram with solar panel layout, compass, and sun path arc"></svg>
+          </div>
+          <p class="roof-visual-caption tabular" id="roofVisualCaption">350 m² usable · 116 panels · Orientation loss: 0%</p>
+        </div>
+      </div>
+
+      <!-- Right: Grouped Editable Inputs (1. Roof, 2. Bill, 3. Cost) -->
+      <div class="workspace-inputs-col">
+        <!-- 1. Roof -->
+        <div class="card card-interactive">
+          <div class="step-header">
+            <h2 class="step-title">1. Roof</h2>
+            <span class="step-kicker">Location, area, tilt, direction &amp; shade</span>
+          </div>
+          <div class="fields-stack">
+            <div class="fields-row-2">
+              <div class="field">
+                <label class="field-label" for="inputCity">City</label>
+                <div class="select-wrap">
+                  <select id="inputCity" class="select-control">
+                    <option value="Cairo" selected>Cairo (5.6 PSH)</option>
+                    <option value="Giza">Giza (5.6 PSH)</option>
+                    <option value="Alexandria">Alexandria (5.4 PSH)</option>
+                    <option value="Assiut">Assiut (5.9 PSH)</option>
+                    <option value="Aswan">Aswan (6.4 PSH)</option>
+                    <option value="Luxor">Luxor (6.3 PSH)</option>
+                    <option value="Hurghada">Hurghada (6.2 PSH)</option>
+                    <option value="Suez">Suez (5.9 PSH)</option>
+                    <option value="Tanta">Tanta (5.5 PSH)</option>
+                    <option value="Mansoura">Mansoura (5.4 PSH)</option>
+                    <option value="Ismailia">Ismailia (5.7 PSH)</option>
+                    <option value="New Valley">New Valley (6.2 PSH)</option>
+                    <option value="Sharm El-Sheikh">Sharm El-Sheikh (6.3 PSH)</option>
+                    <option value="Marsa Matruh">Marsa Matruh (5.6 PSH)</option>
+                    <option value="Other">Other (5.6 PSH)</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <p class="field-helper">Updates peak sun hours automatically.</p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="inputArea">Roof area</label>
+                <div class="input-wrap">
+                  <input id="inputArea" class="input-control has-suffix-short tabular" type="text" inputmode="decimal" value="500" aria-describedby="areaHelper areaError" />
+                  <span class="input-suffix">m²</span>
+                </div>
+                <p class="field-helper" id="areaHelper">Total footprint, 1 to 50,000 m².</p>
+                <p class="field-hint hidden" id="areaHint"></p>
+                <p class="field-error hidden" id="areaError"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="inputUsableNum">Usable share</label>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="Usable share info" aria-describedby="usableTip">?</button>
+                  <span class="tip-bubble" role="tooltip" id="usableTip">Share of the roof free of water tanks, AC units, stairs and parapets.</span>
+                </span>
+              </div>
+              <div class="slider-combo-usable">
+                <input id="inputUsableRange" class="range-input" type="range" min="10" max="100" step="5" value="70" aria-label="Usable share percentage slider" />
+                <div class="input-wrap usable-num-wrap">
+                  <input id="inputUsableNum" class="input-control has-suffix-short tabular" type="text" inputmode="decimal" value="70" aria-describedby="usableHelper usableError" />
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <p class="field-helper" id="usableHelper">Clear of tanks, stairs and parapets.</p>
+              <p class="field-hint hidden" id="usableHint"></p>
+              <p class="field-error hidden" id="usableError"></p>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="inputTiltRange">Panel tilt</label>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="Panel tilt info" aria-describedby="tiltTip">?</button>
+                  <span class="tip-bubble" role="tooltip" id="tiltTip">Panel angle above flat. About 30° maximizes yearly output in Egypt.</span>
+                </span>
+              </div>
+              <div class="slider-combo-tilt">
+                <input id="inputTiltRange" class="range-input" type="range" min="0" max="45" step="1" value="30" aria-label="Panel tilt angle in degrees" />
+                <span class="tilt-badge-val tabular" id="tiltValDisplay">30°</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <span class="field-label" id="orientationLabel">Orientation</span>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="Orientation info" aria-describedby="orientTip">?</button>
+                  <span class="tip-bubble" role="tooltip" id="orientTip">Compass direction panels face. South is 1.00; East/West ~0.88; North ~0.65.</span>
+                </span>
+              </div>
+              <div class="orientation-grid" role="radiogroup" aria-labelledby="orientationLabel" id="orientationGroup">
+                <button type="button" class="seg-btn" role="radio" aria-checked="true" data-value="South">South</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="South-East">South-East</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="South-West">South-West</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="East">East</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="West">West</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="North">North</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <span class="field-label" id="shadingLabel">Shading</span>
+                <span class="tip-wrap">
+                  <button type="button" class="tip-btn" aria-label="Shading factors info" aria-describedby="shadingTooltip">?</button>
+                  <span class="tip-bubble" role="tooltip" id="shadingTooltip">Obstruction loss applied to output: None 1.00, Light 0.92, Heavy 0.78.</span>
+                </span>
+              </div>
+              <div class="segmented" role="radiogroup" aria-labelledby="shadingLabel" id="shadingGroup">
+                <button type="button" class="seg-btn" role="radio" aria-checked="true" data-value="None">None</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="Light">Light</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="Heavy">Heavy</button>
+              </div>
+              <p class="field-helper" id="shadingFactorCopy">Shading factor: 1.00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Bill -->
+        <div class="card card-interactive">
+          <div class="step-header">
+            <h2 class="step-title">2. Bill</h2>
+            <span class="step-kicker">Monthly use, tariff &amp; rate</span>
+          </div>
+          <div class="fields-row-3">
+            <div class="field">
+              <label class="field-label" for="inputConsumption">Monthly consumption</label>
+              <div class="input-wrap">
+                <input id="inputConsumption" class="input-control has-suffix-med tabular" type="text" inputmode="decimal" value="8000" aria-describedby="consumptionHelper consumptionError" />
+                <span class="input-suffix">kWh</span>
+              </div>
+              <p class="field-helper" id="consumptionHelper">From the last bill. Zero is allowed.</p>
+              <p class="field-hint hidden" id="consumptionHint"></p>
+              <p class="field-error hidden" id="consumptionError"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inputTariff">Tariff type</label>
+              <div class="select-wrap">
+                <select id="inputTariff" class="select-control">
+                  <option value="Residential">Residential</option>
+                  <option value="Commercial" selected>Commercial</option>
+                  <option value="Industrial">Industrial</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <p class="field-helper">Seeds the electricity price.</p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inputPrice">Electricity price</label>
+              <div class="input-wrap">
+                <input id="inputPrice" class="input-control has-suffix-wide tabular" type="text" inputmode="decimal" value="2.50" aria-describedby="priceError" />
+                <span class="input-suffix">EGP/kWh</span>
+              </div>
+              <p class="field-hint hidden" id="priceHint"></p>
+              <p class="field-error hidden" id="priceError"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Cost -->
+        <div class="card card-interactive">
+          <div class="step-header">
+            <h2 class="step-title">3. Cost</h2>
+            <span class="step-kicker">Turnkey EPC price</span>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="inputInstallCost">Install cost</label>
+              <span class="tip-wrap">
+                <button type="button" class="tip-btn" aria-label="Install cost info" aria-describedby="costTip">?</button>
+                <span class="tip-bubble" role="tooltip" id="costTip">All-in turnkey price per installed kWp including panels, inverter, racking and installation.</span>
+              </span>
+            </div>
+            <div class="input-wrap">
+              <input id="inputInstallCost" class="input-control has-suffix-wide tabular" type="text" inputmode="decimal" value="22000" aria-describedby="installCostHelper installCostError" />
+              <span class="input-suffix">EGP/kWp</span>
+            </div>
+            <p class="field-helper" id="installCostHelper">Turnkey price per kWp installed.</p>
+            <p class="field-hint hidden" id="installCostHint"></p>
+            <p class="field-error hidden" id="installCostError"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPEN BY DEFAULT: Monthly Chart -->
+    <section class="section section-monthly" aria-labelledby="monthlyChartTitle">
+      <div class="card">
+        <div class="chart-head">
+          <h2 class="chart-title" id="monthlyChartTitle">Monthly production vs consumption</h2>
+          <div class="chart-inline-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-swatch" style="background:#F5A524"></span>Production</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#475569"></span>Consumption</span>
+          </div>
+        </div>
+        <div class="chart-stage" id="monthlyChartStage">
+          <svg class="chart-svg" id="monthlySvg" viewBox="0 0 680 280" role="img" aria-label="Monthly production versus consumption chart"></svg>
+          <div class="chart-tooltip tabular" id="monthlyTooltip" role="status"></div>
+        </div>
+        <table class="sr-only" id="monthlySrTable">
+          <caption>Monthly solar production and electricity consumption in kWh</caption>
+          <thead>
+            <tr><th>Month</th><th>Production (kWh)</th><th>Consumption (kWh)</th><th>Difference (kWh)</th></tr>
+          </thead>
+          <tbody id="monthlySrBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- OPEN BY DEFAULT: Scenario Comparison -->
+    <section class="section section-scenarios" aria-labelledby="scenariosHeading">
+      <div class="section-head">
+        <h2 id="scenariosHeading">Scenario comparison</h2>
+        <p class="section-sub">Same building, three sets of assumptions.</p>
+      </div>
+      <div class="scenario-grid" id="scenarioGrid">
+        <article class="scenario-card" data-scenario="conservative">
+          <div class="scenario-head">
+            <h3 class="scenario-title">Conservative</h3>
+            <span class="verdict-chip" id="scenConsBadge" data-tone="grey">—</span>
+          </div>
+          <ul class="scenario-list tabular">
+            <li class="scenario-row"><span class="scenario-k">System size</span><span class="scenario-v" id="scenConsSize">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Yearly production</span><span class="scenario-v" id="scenConsProd">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Yearly savings</span><span class="scenario-v" id="scenConsSav">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Payback</span><span class="scenario-v" id="scenConsPay">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Lifetime savings</span><span class="scenario-v" id="scenConsLife">—</span></li>
+          </ul>
+        </article>
+
+        <article class="scenario-card is-base" data-scenario="base">
+          <div class="scenario-head">
+            <h3 class="scenario-title">Base</h3>
+            <span class="verdict-chip" id="scenBaseBadge" data-tone="grey">—</span>
+          </div>
+          <ul class="scenario-list tabular">
+            <li class="scenario-row"><span class="scenario-k">System size</span><span class="scenario-v" id="scenBaseSize">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Yearly production</span><span class="scenario-v" id="scenBaseProd">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Yearly savings</span><span class="scenario-v" id="scenBaseSav">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Payback</span><span class="scenario-v" id="scenBasePay">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Lifetime savings</span><span class="scenario-v" id="scenBaseLife">—</span></li>
+          </ul>
+        </article>
+
+        <article class="scenario-card" data-scenario="optimistic">
+          <div class="scenario-head">
+            <h3 class="scenario-title">Optimistic</h3>
+            <span class="verdict-chip" id="scenOptBadge" data-tone="grey">—</span>
+          </div>
+          <ul class="scenario-list tabular">
+            <li class="scenario-row"><span class="scenario-k">System size</span><span class="scenario-v" id="scenOptSize">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Yearly production</span><span class="scenario-v" id="scenOptProd">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Yearly savings</span><span class="scenario-v" id="scenOptSav">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Payback</span><span class="scenario-v" id="scenOptPay">—</span></li>
+            <li class="scenario-row"><span class="scenario-k">Lifetime savings</span><span class="scenario-v" id="scenOptLife">—</span></li>
+          </ul>
+        </article>
+      </div>
+      <p class="scenario-summary" id="scenarioSummary"></p>
+    </section>
+
+    <!-- COLLAPSED: Advanced details (Sensitivity, Cash flow, Assumptions & Method) -->
+    <section class="adv-wrapper" aria-label="Advanced details">
+      <button type="button" class="adv-main-toggle" id="advancedToggle" aria-expanded="false" aria-controls="advancedBody">
+        <span>Advanced details <span class="adv-toggle-sub">— Sensitivity matrix, 25-year cash flow &amp; 9 editable assumptions</span></span>
+        <svg class="adv-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div class="adv-main-body hidden" id="advancedBody">
+        <!-- 1. Sensitivity Matrix -->
+        <div class="adv-sub-block">
+          <h3 class="adv-sub-title">Payback sensitivity</h3>
+          <p class="adv-sub-desc">Payback in years across install cost (-30% to +30%) and peak sun hours (-20% to +20%).</p>
+          <div class="table-scroll">
+            <table class="sens-table" id="sensitivityTable">
+              <caption class="sr-only">5 by 5 sensitivity matrix of payback years across install cost and peak sun hours</caption>
+              <thead id="sensHead"></thead>
+              <tbody id="sensBody"></tbody>
+            </table>
+          </div>
+          <div class="sens-legend">
+            <span class="sens-swatch"><span class="swatch-dot" style="background:#10B981"></span>Under 6 yr (Worth a visit)</span>
+            <span class="sens-swatch"><span class="swatch-dot" style="background:#F59E0B"></span>6 to 9 yr (Borderline)</span>
+            <span class="sens-swatch"><span class="swatch-dot" style="background:#EF4444"></span>Over 9 yr (Low priority)</span>
+            <span class="sens-swatch"><span class="swatch-dot" style="border:2px solid #0F172A; background:transparent"></span>Current inputs</span>
+          </div>
+          <p class="sens-note" id="sensSummary"></p>
+        </div>
+
+        <!-- 2. Cash-flow Chart -->
+        <div class="adv-sub-block">
+          <div class="chart-head">
+            <h3 class="adv-sub-title" id="cashflowChartTitle">Cumulative net cash flow</h3>
+            <div class="chart-inline-legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-swatch" style="background:#F5A524"></span>Cumulative savings (EGP)</span>
+            </div>
+          </div>
+          <div class="chart-stage" id="cashflowChartStage">
+            <svg class="chart-svg" id="cashflowSvg" viewBox="0 0 680 280" role="img" aria-label="Cumulative net savings cash-flow chart"></svg>
+            <div class="chart-tooltip tabular" id="cashflowTooltip" role="status"></div>
+          </div>
+        </div>
+
+        <!-- 3. Editable Assumptions -->
+        <div class="adv-sub-block">
+          <div class="assumptions-top">
+            <div>
+              <h3 class="adv-sub-title">Assumptions — 9 values, all editable</h3>
+              <p class="adv-sub-desc" style="margin-bottom:0">Defaults reflect typical commercial EPC assumptions in Egypt.</p>
+            </div>
+            <button type="button" class="link-btn" id="resetAllAssumptionsBtn">Reset all</button>
+          </div>
+          <div class="assumptions-grid">
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumPsh">Peak sun hours</label>
+                <div class="assumption-controls">
+                  <span class="chip" id="pshModeChip">auto</span>
+                  <button type="button" class="icon-reset" id="resetPshBtn" aria-label="Reset peak sun hours to city default" title="Reset to city default">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="input-wrap">
+                <input id="asumPsh" class="input-control has-suffix-med tabular" type="text" inputmode="decimal" value="5.6" aria-describedby="asumPshErr" />
+                <span class="input-suffix">PSH</span>
+              </div>
+              <p class="field-error hidden" id="asumPshErr"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumPr">Performance ratio</label>
+                <button type="button" class="icon-reset" data-reset-asum="performanceRatio" aria-label="Reset performance ratio" title="Reset to 0.80">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumPr" class="input-control has-suffix-med tabular" type="text" inputmode="decimal" value="0.80" aria-describedby="effectivePrNote asumPrErr" />
+                <span class="input-suffix">ratio</span>
+              </div>
+              <p class="field-helper" id="effectivePrNote">Effective PR with shading: 0.80</p>
+              <p class="field-error hidden" id="asumPrErr"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumAreaPerKwp">Roof area per kWp</label>
+                <button type="button" class="icon-reset" data-reset-asum="areaPerKwp" aria-label="Reset roof area per kWp" title="Reset to 5.5">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumAreaPerKwp" class="input-control has-suffix-wide tabular" type="text" inputmode="decimal" value="5.5" aria-describedby="areaPerKwpHelper asumAreaPerKwpErr" />
+                <span class="input-suffix">m²/kWp</span>
+              </div>
+              <p class="field-helper" id="areaPerKwpHelper">The single most important assumption in the model.</p>
+              <p class="field-error hidden" id="asumAreaPerKwpErr"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumPanel">Panel rating</label>
+                <button type="button" class="icon-reset" data-reset-asum="panelRating" aria-label="Reset panel rating" title="Reset to 550">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumPanel" class="input-control has-suffix-short tabular" type="text" inputmode="decimal" value="550" aria-describedby="asumPanelErr" />
+                <span class="input-suffix">W</span>
+              </div>
+              <p class="field-error hidden" id="asumPanelErr"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumCo2">CO2 factor</label>
+                <button type="button" class="icon-reset" data-reset-asum="co2Factor" aria-label="Reset CO2 factor" title="Reset to 0.45">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumCo2" class="input-control has-suffix-wide tabular" type="text" inputmode="decimal" value="0.45" aria-describedby="asumCo2Err" />
+                <span class="input-suffix">kg/kWh</span>
+              </div>
+              <p class="field-error hidden" id="asumCo2Err"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumLife">System life</label>
+                <button type="button" class="icon-reset" data-reset-asum="systemLife" aria-label="Reset system life" title="Reset to 25">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumLife" class="input-control has-suffix-med tabular" type="text" inputmode="decimal" value="25" aria-describedby="asumLifeErr" />
+                <span class="input-suffix">years</span>
+              </div>
+              <p class="field-error hidden" id="asumLifeErr"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumDegrad">Degradation</label>
+                <button type="button" class="icon-reset" data-reset-asum="degradation" aria-label="Reset degradation" title="Reset to 0.5">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumDegrad" class="input-control has-suffix-med tabular" type="text" inputmode="decimal" value="0.5" aria-describedby="asumDegradErr" />
+                <span class="input-suffix">%/yr</span>
+              </div>
+              <p class="field-error hidden" id="asumDegradErr"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumEsc">Price escalation</label>
+                <button type="button" class="icon-reset" data-reset-asum="escalation" aria-label="Reset price escalation" title="Reset to 0">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumEsc" class="input-control has-suffix-med tabular" type="text" inputmode="decimal" value="0" aria-describedby="asumEscErr" />
+                <span class="input-suffix">%/yr</span>
+              </div>
+              <p class="field-error hidden" id="asumEscErr"></p>
+            </div>
+
+            <div class="assumption-item">
+              <div class="assumption-head">
+                <label class="field-label" for="asumMaint">Maintenance cost</label>
+                <button type="button" class="icon-reset" data-reset-asum="maintenance" aria-label="Reset maintenance cost" title="Reset to 0">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6M3 2.5V6h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="input-wrap">
+                <input id="asumMaint" class="input-control has-suffix-wide tabular" type="text" inputmode="decimal" value="0" aria-describedby="asumMaintErr" />
+                <span class="input-suffix">% capex</span>
+              </div>
+              <p class="field-error hidden" id="asumMaintErr"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Method -->
+        <div class="adv-sub-block">
+          <h3 class="adv-sub-title">How Sontsie calculates this</h3>
+          <p class="method-copy">Roof area times usable share divided by 5.5 m2 per kWp gives the system size. That size times peak sun hours times 365 times performance ratio gives yearly production. Production capped at the yearly bill times price gives savings. Cost divided by net savings gives payback.</p>
+          <div class="assumptions-summary-grid tabular" id="methodAssumptionsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="footer-disclaimer">Estimates for pre-feasibility only. Not a design, not a quote. Shading, structure, grid connection and tariff rules need a real survey.</p>
+      <div class="footer-bottom">
+        <span class="footer-tagline">Sontsie — pre-feasibility, not a design.</span>
+        <span>Built for the Creativa 5th cohort application, 2026</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var CITIES = {
+        'Cairo': 5.6,
+        'Giza': 5.6,
+        'Alexandria': 5.4,
+        'Assiut': 5.9,
+        'Aswan': 6.4,
+        'Luxor': 6.3,
+        'Hurghada': 6.2,
+        'Suez': 5.9,
+        'Tanta': 5.5,
+        'Mansoura': 5.4,
+        'Ismailia': 5.7,
+        'New Valley': 6.2,
+        'Sharm El-Sheikh': 6.3,
+        'Marsa Matruh': 5.6,
+        'Other': 5.6
+      };
+
+      var TARIFF_PRICES = {
+        'Residential': '1.80',
+        'Commercial': '2.50',
+        'Industrial': '2.10'
+      };
+
+      var SHADING_FACTORS = {
+        'None': 1.0,
+        'Light': 0.92,
+        'Heavy': 0.78
+      };
+
+      var ORIENTATION_FACTORS = {
+        'South': 1.00,
+        'South-East': 0.95,
+        'South-West': 0.95,
+        'East': 0.88,
+        'West': 0.88,
+        'North': 0.65
+      };
+
+      var ORIENTATION_ANGLES = {
+        'North': 0,
+        'South-East': 135,
+        'East': 90,
+        'South': 180,
+        'West': 270,
+        'South-West': 225
+      };
+
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var MONTHLY_SHAPE = [0.070, 0.073, 0.082, 0.088, 0.094, 0.098, 0.099, 0.098, 0.092, 0.084, 0.070, 0.062];
+
+      var DEFAULTS = {
+        area: 500,
+        usableShare: 70,
+        tilt: 30,
+        orientation: 'South',
+        city: 'Cairo',
+        shading: 'None',
+        monthlyConsumption: 8000,
+        tariff: 'Commercial',
+        price: 2.50,
+        installCostPerKwp: 22000,
+        peakSunHours: 5.6,
+        pshManual: false,
+        performanceRatio: 0.80,
+        areaPerKwp: 5.5,
+        panelRating: 550,
+        co2Factor: 0.45,
+        systemLife: 25,
+        degradation: 0.5,
+        escalation: 0,
+        maintenance: 0
+      };
+
+      // Global 1: state object
+      window.state = Object.assign({}, DEFAULTS);
+
+      // Global 2: element cache
+      var els = {
+        topbar: document.getElementById('topbar'),
+        hero: document.getElementById('hero'),
+        calculatorRoot: document.getElementById('calculatorRoot'),
+        resultsPanel: document.getElementById('resultsPanel'),
+        emptyBanner: document.getElementById('emptyBanner'),
+        verdictBox: document.getElementById('verdictBox'),
+        verdictBadge: document.getElementById('verdictBadge'),
+        verdictReasonShort: document.getElementById('verdictReasonShort'),
+        verdictPlainSummary: document.getElementById('verdictPlainSummary'),
+        surplusNote: document.getElementById('surplusNote'),
+        resetTriggerBtn: document.getElementById('resetTriggerBtn'),
+        resetConfirmBox: document.getElementById('resetConfirmBox'),
+        resetConfirmBtn: document.getElementById('resetConfirmBtn'),
+        resetCancelBtn: document.getElementById('resetCancelBtn'),
+        copySummaryBtn: document.getElementById('copySummaryBtn'),
+        printSummaryBtn: document.getElementById('printSummaryBtn'),
+        toast: document.getElementById('toast'),
+        printDate: document.getElementById('printDate'),
+        printInputsSummary: document.getElementById('printInputsSummary'),
+        printAssumptionsSummary: document.getElementById('printAssumptionsSummary'),
+
+        inputCity: document.getElementById('inputCity'),
+        roofVisualSvg: document.getElementById('roofVisualSvg'),
+        roofVisualBadge: document.getElementById('roofVisualBadge'),
+        roofVisualCaption: document.getElementById('roofVisualCaption'),
+
+        inputArea: document.getElementById('inputArea'),
+        areaHint: document.getElementById('areaHint'),
+        areaError: document.getElementById('areaError'),
+        inputUsableRange: document.getElementById('inputUsableRange'),
+        inputUsableNum: document.getElementById('inputUsableNum'),
+        usableHint: document.getElementById('usableHint'),
+        usableError: document.getElementById('usableError'),
+        inputTiltRange: document.getElementById('inputTiltRange'),
+        tiltValDisplay: document.getElementById('tiltValDisplay'),
+        orientationGroup: document.getElementById('orientationGroup'),
+        shadingGroup: document.getElementById('shadingGroup'),
+        shadingFactorCopy: document.getElementById('shadingFactorCopy'),
+
+        inputConsumption: document.getElementById('inputConsumption'),
+        consumptionHint: document.getElementById('consumptionHint'),
+        consumptionError: document.getElementById('consumptionError'),
+        inputTariff: document.getElementById('inputTariff'),
+        inputPrice: document.getElementById('inputPrice'),
+        priceHint: document.getElementById('priceHint'),
+        priceError: document.getElementById('priceError'),
+        inputInstallCost: document.getElementById('inputInstallCost'),
+        installCostHint: document.getElementById('installCostHint'),
+        installCostError: document.getElementById('installCostError'),
+
+        advancedToggle: document.getElementById('advancedToggle'),
+        advancedBody: document.getElementById('advancedBody'),
+
+        resetAllAssumptionsBtn: document.getElementById('resetAllAssumptionsBtn'),
+        asumPsh: document.getElementById('asumPsh'),
+        asumPshErr: document.getElementById('asumPshErr'),
+        pshModeChip: document.getElementById('pshModeChip'),
+        resetPshBtn: document.getElementById('resetPshBtn'),
+        asumPr: document.getElementById('asumPr'),
+        asumPrErr: document.getElementById('asumPrErr'),
+        effectivePrNote: document.getElementById('effectivePrNote'),
+        asumAreaPerKwp: document.getElementById('asumAreaPerKwp'),
+        asumAreaPerKwpErr: document.getElementById('asumAreaPerKwpErr'),
+        asumPanel: document.getElementById('asumPanel'),
+        asumPanelErr: document.getElementById('asumPanelErr'),
+        asumCo2: document.getElementById('asumCo2'),
+        asumCo2Err: document.getElementById('asumCo2Err'),
+        asumLife: document.getElementById('asumLife'),
+        asumLifeErr: document.getElementById('asumLifeErr'),
+        asumDegrad: document.getElementById('asumDegrad'),
+        asumDegradErr: document.getElementById('asumDegradErr'),
+        asumEsc: document.getElementById('asumEsc'),
+        asumEscErr: document.getElementById('asumEscErr'),
+        asumMaint: document.getElementById('asumMaint'),
+        asumMaintErr: document.getElementById('asumMaintErr'),
+
+        kpiSizeVal: document.getElementById('kpiSizeVal'),
+        kpiSizeUnit: document.getElementById('kpiSizeUnit'),
+        kpiSizeCap: document.getElementById('kpiSizeCap'),
+        kpiProdVal: document.getElementById('kpiProdVal'),
+        kpiProdUnit: document.getElementById('kpiProdUnit'),
+        kpiProdCap: document.getElementById('kpiProdCap'),
+        kpiSavVal: document.getElementById('kpiSavVal'),
+        kpiSavUnit: document.getElementById('kpiSavUnit'),
+        kpiSavCap: document.getElementById('kpiSavCap'),
+        kpiPayVal: document.getElementById('kpiPayVal'),
+        kpiPayUnit: document.getElementById('kpiPayUnit'),
+        kpiPayCap: document.getElementById('kpiPayCap'),
+        kpiCo2Val: document.getElementById('kpiCo2Val'),
+        kpiCo2Unit: document.getElementById('kpiCo2Unit'),
+        kpiCo2Cap: document.getElementById('kpiCo2Cap'),
+        kpiLifeVal: document.getElementById('kpiLifeVal'),
+        kpiLifeUnit: document.getElementById('kpiLifeUnit'),
+        kpiLifeCap: document.getElementById('kpiLifeCap'),
+        metaOrientLoss: document.getElementById('metaOrientLoss'),
+        metaBillCov: document.getElementById('metaBillCov'),
+        metaCapex: document.getElementById('metaCapex'),
+
+        scenConsBadge: document.getElementById('scenConsBadge'),
+        scenConsSize: document.getElementById('scenConsSize'),
+        scenConsProd: document.getElementById('scenConsProd'),
+        scenConsSav: document.getElementById('scenConsSav'),
+        scenConsPay: document.getElementById('scenConsPay'),
+        scenConsLife: document.getElementById('scenConsLife'),
+        scenBaseBadge: document.getElementById('scenBaseBadge'),
+        scenBaseSize: document.getElementById('scenBaseSize'),
+        scenBaseProd: document.getElementById('scenBaseProd'),
+        scenBaseSav: document.getElementById('scenBaseSav'),
+        scenBasePay: document.getElementById('scenBasePay'),
+        scenBaseLife: document.getElementById('scenBaseLife'),
+        scenOptBadge: document.getElementById('scenOptBadge'),
+        scenOptSize: document.getElementById('scenOptSize'),
+        scenOptProd: document.getElementById('scenOptProd'),
+        scenOptSav: document.getElementById('scenOptSav'),
+        scenOptPay: document.getElementById('scenOptPay'),
+        scenOptLife: document.getElementById('scenOptLife'),
+        scenarioSummary: document.getElementById('scenarioSummary'),
+
+        sensHead: document.getElementById('sensHead'),
+        sensBody: document.getElementById('sensBody'),
+        sensSummary: document.getElementById('sensSummary'),
+
+        monthlyChartStage: document.getElementById('monthlyChartStage'),
+        monthlySvg: document.getElementById('monthlySvg'),
+        monthlyTooltip: document.getElementById('monthlyTooltip'),
+        monthlySrBody: document.getElementById('monthlySrBody'),
+
+        cashflowChartStage: document.getElementById('cashflowChartStage'),
+        cashflowSvg: document.getElementById('cashflowSvg'),
+        cashflowTooltip: document.getElementById('cashflowTooltip'),
+
+        methodAssumptionsList: document.getElementById('methodAssumptionsList'),
+
+        _lastValidResult: null,
+        _lastAnimatedVals: null,
+        _animRafs: {},
+        _debounceTimer: null,
+        _toastTimer: null,
+        _barsAnimatedOnce: false,
+        _isEmpty: false,
+        _hasInvalid: false
+      };
+
+      /* =========================================================
+       * Core Pure Calculation Engine
+       * ========================================================= */
+      function calculate(s) {
+        // 1. kwp = (area * usableShare / 100) / areaPerKwp
+        // 2. effectivePR = performanceRatio * shadingFactor
+        // 3. orientationFactor = orientationBase * (1 - 0.00015 * (tilt - 30)^2)
+        // 4. productionYear = kwp * peakSunHours * 365 * effectivePR * orientationFactor
+        // 5. monthlyShape = [0.070, 0.073, 0.082, 0.088, 0.094, 0.098, 0.099, 0.098, 0.092, 0.084, 0.070, 0.062]
+        // 6. productionMonth[i] = productionYear * monthlyShape[i]
+        // 7. annualConsumption = monthlyConsumption * 12
+        // 8. offsetKwh = min(productionYear, annualConsumption)
+        // 9. savingsYear = offsetKwh * price
+        // 10. maintenanceYear = kwp * installCostPerKwp * maintenanceRate
+        // 11. netSavingsYear = savingsYear - maintenanceYear
+        // 12. totalCost = kwp * installCostPerKwp
+        // 13. paybackYears = netSavingsYear > 0 ? totalCost / netSavingsYear : null
+        // 14. panels = ceil(kwp * 1000 / panelRating)
+        // 15. co2Tons = productionYear * co2Factor / 1000
+        // 16. billCoverage = annualConsumption > 0 ? productionYear / annualConsumption : null
+        // 17. surplusKwh = max(0, productionYear - annualConsumption)
+        // 18. lifetimeNet = sum_{n=1..systemLife}(savingsYear * (1+escalation)^(n-1) * (1-degradation)^(n-1)) - maintenanceYear * systemLife
+        // 19. breakEvenMonth = first month where cumulative monthly net savings exceed totalCost
+
+        var shadingFactor = SHADING_FACTORS[s.shading] != null ? SHADING_FACTORS[s.shading] : 1.0;
+        var orientKey = s.orientation || 'South';
+        var orientBase = ORIENTATION_FACTORS[orientKey] != null ? ORIENTATION_FACTORS[orientKey] : 1.0;
+        var tiltDeg = s.tilt != null && Number.isFinite(s.tilt) ? s.tilt : 30;
+        var tiltFactor = 1 - 0.00015 * Math.pow(tiltDeg - 30, 2);
+        var orientationFactor = Math.max(0.50, Math.min(1.00, orientBase * tiltFactor));
+        var orientationLossPct = Math.round((1 - orientationFactor) * 100);
+
+        var kwp = (s.area * s.usableShare / 100) / s.areaPerKwp;
+        var effectivePR = s.performanceRatio * shadingFactor;
+        var productionYear = kwp * s.peakSunHours * 365 * effectivePR * orientationFactor;
+        var productionMonth = MONTHLY_SHAPE.map(function (w) { return productionYear * w; });
+        var annualConsumption = s.monthlyConsumption * 12;
+        var offsetKwh = Math.min(productionYear, annualConsumption);
+        var savingsYear = offsetKwh * s.price;
+        var maintenanceRate = s.maintenance / 100;
+        var maintenanceYear = kwp * s.installCostPerKwp * maintenanceRate;
+        var netSavingsYear = savingsYear - maintenanceYear;
+        var totalCost = kwp * s.installCostPerKwp;
+        var paybackYears = netSavingsYear > 0 ? totalCost / netSavingsYear : null;
+        var panels = Math.ceil(kwp * 1000 / s.panelRating);
+        var co2Tons = productionYear * s.co2Factor / 1000;
+        var billCoverage = annualConsumption > 0 ? productionYear / annualConsumption : null;
+        var surplusKwh = Math.max(0, productionYear - annualConsumption);
+
+        var deg = s.degradation / 100;
+        var esc = s.escalation / 100;
+        var lifetimeGross = 0;
+        for (var n = 1; n <= s.systemLife; n++) {
+          lifetimeGross += savingsYear * Math.pow(1 + esc, n - 1) * Math.pow(1 - deg, n - 1);
+        }
+        var lifetimeNet = lifetimeGross - maintenanceYear * s.systemLife;
+
+        var breakEvenMonth = null;
+        if (netSavingsYear > 0) {
+          var cum = 0;
+          var maxMonths = s.systemLife * 12;
+          var monthlyNet = netSavingsYear / 12;
+          for (var m = 1; m <= maxMonths; m++) {
+            cum += monthlyNet;
+            if (cum >= totalCost - 1e-6) {
+              breakEvenMonth = m;
+              break;
+            }
+          }
+        }
+
+        return {
+          shadingFactor: shadingFactor,
+          orientationFactor: orientationFactor,
+          orientationLossPct: orientationLossPct,
+          kwp: kwp,
+          effectivePR: effectivePR,
+          productionYear: productionYear,
+          productionMonth: productionMonth,
+          annualConsumption: annualConsumption,
+          offsetKwh: offsetKwh,
+          savingsYear: savingsYear,
+          maintenanceYear: maintenanceYear,
+          netSavingsYear: netSavingsYear,
+          totalCost: totalCost,
+          paybackYears: paybackYears,
+          panels: panels,
+          co2Tons: co2Tons,
+          billCoverage: billCoverage,
+          surplusKwh: surplusKwh,
+          lifetimeNet: lifetimeNet,
+          breakEvenMonth: breakEvenMonth
+        };
+      }
+
+      /* =========================================================
+       * Formatting & Verdict Helpers
+       * ========================================================= */
+      function formatCurrency(val, withUnit) {
+        if (val === null || !Number.isFinite(val)) return '—';
+        var str = Math.round(val).toLocaleString('en-US');
+        return withUnit === false ? str : str + ' EGP';
+      }
+
+      function formatLifetimeCurrency(val) {
+        if (val === null || !Number.isFinite(val)) return { num: '—', unit: '' };
+        var abs = Math.abs(val);
+        if (abs >= 1000000) {
+          return { num: (val / 1000000).toFixed(1), unit: 'M EGP' };
+        }
+        return { num: Math.round(val).toLocaleString('en-US'), unit: 'EGP' };
+      }
+
+      function formatKwh(val, withUnit) {
+        if (val === null || !Number.isFinite(val)) return '—';
+        var str = Math.round(val).toLocaleString('en-US');
+        return withUnit === false ? str : str + ' kWh';
+      }
+
+      function formatPayback(years) {
+        if (years === null || !Number.isFinite(years) || years < 0) return '—';
+        var totalMonths = Math.round(years * 12);
+        var yr = Math.floor(totalMonths / 12);
+        var mo = totalMonths % 12;
+        return yr + ' yr ' + mo + ' mo';
+      }
+
+      function formatPlainPayback(years) {
+        if (years === null || !Number.isFinite(years) || years < 0) return '—';
+        var totalMonths = Math.round(years * 12);
+        var yr = Math.floor(totalMonths / 12);
+        var mo = totalMonths % 12;
+        var yrWord = yr === 1 ? 'year' : 'years';
+        var moWord = mo === 1 ? 'month' : 'months';
+        if (mo === 0) return yr + ' ' + yrWord;
+        if (yr === 0) return mo + ' ' + moWord;
+        return yr + ' ' + yrWord + ' ' + mo + ' ' + moWord;
+      }
+
+      function formatCo2(tons) {
+        if (tons === null || !Number.isFinite(tons)) return '—';
+        return tons.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      }
+
+      function verdictFor(res) {
+        if (!res) {
+          return { key: 'empty', label: '—', tone: 'grey', copy: '' };
+        }
+        if (res.annualConsumption <= 0) {
+          return {
+            key: 'no-bill',
+            label: 'No bill to offset',
+            tone: 'grey',
+            copy: 'No consumption entered, so there is nothing to save against.'
+          };
+        }
+        if (res.kwp < 5) {
+          return {
+            key: 'too-small',
+            label: 'Too small',
+            tone: 'grey',
+            copy: 'Under 5 kWp — fixed costs usually kill it.'
+          };
+        }
+        if (res.paybackYears === null || res.paybackYears > 9) {
+          return {
+            key: 'low-priority',
+            label: 'Low priority',
+            tone: 'grey',
+            copy: 'The bill is too small for this roof size. Park it.'
+          };
+        }
+        if (res.paybackYears >= 6) {
+          return {
+            key: 'borderline',
+            label: 'Borderline',
+            tone: 'amber',
+            copy: 'Close, but the numbers need a real survey before you promise anything.'
+          };
+        }
+        return {
+          key: 'worth-visit',
+          label: 'Worth a site visit',
+          tone: 'green',
+          copy: 'This roof pays back in under six years. Book the survey.'
+        };
+      }
+
+      /* =========================================================
+       * Series & Matrix Builders
+       * ========================================================= */
+      function buildMonthlySeries(s, res) {
+        return MONTHS.map(function (label, i) {
+          var prod = res.productionMonth[i];
+          var cons = s.monthlyConsumption;
+          return {
+            month: label,
+            production: prod,
+            consumption: cons,
+            diff: prod - cons
+          };
+        });
+      }
+
+      function buildCashFlow(s, res) {
+        var deg = s.degradation / 100;
+        var esc = s.escalation / 100;
+        var points = [{
+          year: 0,
+          annualNet: -res.totalCost,
+          cumulative: -res.totalCost
+        }];
+        var cum = -res.totalCost;
+        for (var n = 1; n <= s.systemLife; n++) {
+          var annualGross = res.savingsYear * Math.pow(1 + esc, n - 1) * Math.pow(1 - deg, n - 1);
+          var annualNet = annualGross - res.maintenanceYear;
+          cum += annualNet;
+          points.push({
+            year: n,
+            annualNet: annualNet,
+            cumulative: cum
+          });
+        }
+        var crossX = null;
+        for (var i = 1; i < points.length; i++) {
+          if (points[i - 1].cumulative < 0 && points[i].cumulative >= 0) {
+            var span = points[i].cumulative - points[i - 1].cumulative;
+            var frac = span > 0 ? (-points[i - 1].cumulative / span) : 0;
+            crossX = (i - 1) + frac;
+            break;
+          }
+        }
+        return { points: points, crossX: crossX };
+      }
+
+      function buildScenarios(s) {
+        var consState = Object.assign({}, s, {
+          peakSunHours: s.peakSunHours * 0.90,
+          performanceRatio: 0.75,
+          installCostPerKwp: s.installCostPerKwp * 1.15,
+          degradation: 0.7
+        });
+        var baseState = Object.assign({}, s);
+        var optState = Object.assign({}, s, {
+          peakSunHours: s.peakSunHours * 1.05,
+          performanceRatio: 0.85,
+          installCostPerKwp: s.installCostPerKwp * 0.90,
+          degradation: 0.4
+        });
+
+        var consRes = calculate(consState);
+        var baseRes = calculate(baseState);
+        var optRes = calculate(optState);
+
+        return [
+          { id: 'conservative', res: consRes, verdict: verdictFor(consRes) },
+          { id: 'base', res: baseRes, verdict: verdictFor(baseRes) },
+          { id: 'optimistic', res: optRes, verdict: verdictFor(optRes) }
+        ];
+      }
+
+      function buildSensitivity(s) {
+        var costSteps = [-0.30, -0.15, 0, 0.15, 0.30];
+        var pshSteps = [-0.20, -0.10, 0, 0.10, 0.20];
+
+        var rows = costSteps.map(function (cDelta) {
+          var rowCost = s.installCostPerKwp * (1 + cDelta);
+          var cells = pshSteps.map(function (pDelta) {
+            var rowPsh = s.peakSunHours * (1 + pDelta);
+            var modState = Object.assign({}, s, {
+              installCostPerKwp: rowCost,
+              peakSunHours: rowPsh
+            });
+            var modRes = calculate(modState);
+            var pb = modRes.paybackYears;
+            var tone = 'grey';
+            if (pb !== null) {
+              tone = pb < 6 ? 'green' : (pb <= 9 ? 'amber' : 'red');
+            }
+            return {
+              cDelta: cDelta,
+              pDelta: pDelta,
+              payback: pb,
+              tone: tone,
+              isCurrent: cDelta === 0 && pDelta === 0
+            };
+          });
+          return {
+            cDelta: cDelta,
+            costPerKwp: rowCost,
+            cells: cells
+          };
+        });
+
+        var costLow = rows[0].cells[2].payback;
+        var costHigh = rows[4].cells[2].payback;
+        var sunLow = rows[2].cells[0].payback;
+        var sunHigh = rows[2].cells[4].payback;
+
+        var costSpread = (costLow !== null && costHigh !== null) ? Math.abs(costHigh - costLow) : null;
+        var sunSpread = (sunLow !== null && sunHigh !== null) ? Math.abs(sunLow - sunHigh) : null;
+
+        // Check if all 5 sensitivity columns in a row are identical because the bill caps savings
+        var midVals = rows[2].cells.map(function (c) { return c.payback; }).filter(function (v) { return v !== null; });
+        var columnsIdentical = midVals.length === 5 &&
+          (Math.max.apply(null, midVals) - Math.min.apply(null, midVals) < 0.005) &&
+          s.monthlyConsumption > 0;
+
+        var summaryText = 'Enter monthly consumption above zero to evaluate payback sensitivity.';
+        if (columnsIdentical) {
+          summaryText = 'Sun hours do not change payback here because the bill caps the savings; the lever is the tariff.';
+        } else if (costSpread !== null && sunSpread !== null) {
+          if (costSpread === 0 && sunSpread === 0) {
+            summaryText = 'Payback does not vary across these bounds.';
+          } else if (costSpread >= sunSpread) {
+            var ratio = sunSpread > 0.01 ? (costSpread / sunSpread) : null;
+            if (ratio !== null && ratio >= 1.85 && ratio <= 2.25) {
+              summaryText = 'Payback is twice as sensitive to install cost as to sun hours.';
+            } else if (ratio !== null && ratio > 1.05) {
+              summaryText = 'Payback is ' + ratio.toFixed(1) + 'x more sensitive to install cost (' + costSpread.toFixed(1) + ' yr spread) than to sun hours (' + sunSpread.toFixed(1) + ' yr spread).';
+            } else {
+              summaryText = 'Install cost (' + costSpread.toFixed(1) + ' yr spread) moves payback slightly more than sun hours (' + sunSpread.toFixed(1) + ' yr spread).';
+            }
+          } else {
+            var sRatio = costSpread > 0.01 ? (sunSpread / costSpread) : null;
+            if (sRatio !== null && sRatio > 1.05) {
+              summaryText = 'Payback is ' + sRatio.toFixed(1) + 'x more sensitive to sun hours (' + sunSpread.toFixed(1) + ' yr spread) than to install cost (' + costSpread.toFixed(1) + ' yr spread).';
+            } else {
+              summaryText = 'Peak sun hours (' + sunSpread.toFixed(1) + ' yr spread) moves payback slightly more than install cost (' + costSpread.toFixed(1) + ' yr spread).';
+            }
+          }
+        }
+
+        return { costSteps: costSteps, pshSteps: pshSteps, rows: rows, summaryText: summaryText };
+      }
+
+      /* =========================================================
+       * Clipboard & Print Actions
+       * ========================================================= */
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('visible');
+        clearTimeout(els._toastTimer);
+        els._toastTimer = setTimeout(function () {
+          els.toast.classList.remove('visible');
+        }, 2000);
+      }
+
+      function copySummary() {
+        var res = els._lastValidResult || calculate(window.state);
+        var v = verdictFor(res);
+        var lifeFmt = formatLifetimeCurrency(res.lifetimeNet);
+        var lines = [
+          'Sontsie Pre-Feasibility — ' + window.state.city + ' (' + window.state.area + ' m2, ' + window.state.usableShare + '% usable, ' + window.state.orientation + ' ' + window.state.tilt + '°)',
+          'Verdict: ' + v.label + ' — ' + v.copy,
+          'System size: ' + res.kwp.toFixed(1) + ' kWp (' + res.panels + ' panels x ' + window.state.panelRating + ' W)',
+          'Yearly production: ' + formatKwh(res.productionYear) + ' | Yearly savings: ' + (res.annualConsumption > 0 ? formatCurrency(res.savingsYear) : '—'),
+          'Payback: ' + formatPayback(res.paybackYears) + ' | System cost: ' + formatCurrency(res.totalCost),
+          'CO2 avoided: ' + formatCo2(res.co2Tons) + ' t/yr | ' + window.state.systemLife + '-yr lifetime savings: ' + lifeFmt.num + ' ' + lifeFmt.unit
+        ];
+        var text = lines.join('\n');
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Copied');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied');
+        } catch (err) {
+          showToast('Copy unavailable');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function printSummary() {
+        var d = new Date();
+        els.printDate.textContent = d.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+        var s = window.state;
+        var res = els._lastValidResult || calculate(s);
+
+        els.printInputsSummary.innerHTML =
+          '<div class="print-block-title">Site &amp; Bill Inputs</div>' +
+          '<div><strong>City:</strong> ' + s.city + '</div>' +
+          '<div><strong>Roof area:</strong> ' + s.area + ' m² (' + s.usableShare + '% usable)</div>' +
+          '<div><strong>Orientation / Tilt:</strong> ' + s.orientation + ' / ' + s.tilt + '°</div>' +
+          '<div><strong>Shading:</strong> ' + s.shading + ' (' + res.shadingFactor.toFixed(2) + ')</div>' +
+          '<div><strong>Monthly bill:</strong> ' + formatKwh(s.monthlyConsumption) + '</div>' +
+          '<div><strong>Tariff:</strong> ' + s.tariff + ' (' + s.price.toFixed(2) + ' EGP/kWh)</div>' +
+          '<div><strong>Install cost:</strong> ' + formatCurrency(s.installCostPerKwp) + '/kWp</div>' +
+          '<div><strong>Orientation loss:</strong> ' + res.orientationLossPct + '%</div>';
+
+        els.printAssumptionsSummary.innerHTML =
+          '<div class="print-block-title">Model Assumptions</div>' +
+          '<div><strong>Peak sun hours:</strong> ' + s.peakSunHours.toFixed(1) + ' h/day</div>' +
+          '<div><strong>Performance ratio:</strong> ' + s.performanceRatio.toFixed(2) + '</div>' +
+          '<div><strong>Area per kWp:</strong> ' + s.areaPerKwp.toFixed(1) + ' m²</div>' +
+          '<div><strong>Panel rating:</strong> ' + s.panelRating + ' W</div>' +
+          '<div><strong>CO2 factor:</strong> ' + s.co2Factor.toFixed(2) + ' kg/kWh</div>' +
+          '<div><strong>System life:</strong> ' + s.systemLife + ' years</div>' +
+          '<div><strong>Degradation:</strong> ' + s.degradation.toFixed(1) + '%/yr</div>' +
+          '<div><strong>Escalation / Maint:</strong> ' + s.escalation.toFixed(1) + '% / ' + s.maintenance.toFixed(2) + '%</div>';
+
+        window.print();
+      }
+
+      /* =========================================================
+       * SVG Helpers & Interactive Roof-from-Above Visual
+       * ========================================================= */
+      function svgEl(tag, attrs) {
+        var node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        if (attrs) {
+          for (var k in attrs) {
+            if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+              node.setAttribute(k, String(attrs[k]));
+            }
+          }
+        }
+        return node;
+      }
+
+      function renderRoofVisual(s, res) {
+        var svg = els.roofVisualSvg;
+        var W = 560, H = 310;
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        for (var gx = 40; gx < W; gx += 40) {
+          svg.appendChild(svgEl('line', { x1: gx, y1: 0, x2: gx, y2: H, stroke: '#EDF2F7', 'stroke-width': 1 }));
+        }
+        for (var gy = 40; gy < H; gy += 40) {
+          svg.appendChild(svgEl('line', { x1: 0, y1: gy, x2: W, y2: gy, stroke: '#EDF2F7', 'stroke-width': 1 }));
+        }
+
+        var cx = 252, cy = 138;
+        var arcRx = 200, arcRy = 104;
+        var pshNorm = Math.max(0, Math.min(1, (s.peakSunHours - 5.2) / 1.4));
+        var sunArcPath = 'M ' + (cx + arcRx) + ' ' + (cy - 10) +
+          ' A ' + arcRx + ' ' + arcRy + ' 0 0 1 ' + (cx - arcRx) + ' ' + (cy - 10);
+
+        svg.appendChild(svgEl('path', {
+          d: sunArcPath,
+          fill: 'none',
+          stroke: '#F5A524',
+          'stroke-width': 2,
+          'stroke-dasharray': '5 5',
+          'stroke-opacity': (0.45 + pshNorm * 0.45).toFixed(2)
+        }));
+
+        var eLbl = svgEl('text', { x: cx + arcRx + 8, y: cy - 6, 'font-size': 10, 'font-weight': 600, fill: '#64748B' });
+        eLbl.textContent = 'Sunrise';
+        svg.appendChild(eLbl);
+
+        var wLbl = svgEl('text', { x: cx - arcRx - 8, y: cy - 6, 'text-anchor': 'end', 'font-size': 10, 'font-weight': 600, fill: '#64748B' });
+        wLbl.textContent = 'Sunset';
+        svg.appendChild(wLbl);
+
+        var azDeg = ORIENTATION_ANGLES[s.orientation] != null ? ORIENTATION_ANGLES[s.orientation] : 180;
+        var tSun = 0.5;
+        if (s.orientation === 'East') tSun = 0.28;
+        else if (s.orientation === 'South-East') tSun = 0.38;
+        else if (s.orientation === 'South-West') tSun = 0.62;
+        else if (s.orientation === 'West') tSun = 0.72;
+
+        var theta = Math.PI * tSun;
+        var sunX = cx + arcRx * Math.cos(theta);
+        var sunY = (cy - 10) + arcRy * Math.sin(theta);
+
+        svg.appendChild(svgEl('line', {
+          x1: sunX, y1: sunY, x2: cx, y2: cy,
+          stroke: '#F5A524',
+          'stroke-width': 1.5,
+          'stroke-opacity': (res.orientationFactor * 0.65).toFixed(2),
+          'stroke-dasharray': '3 3'
+        }));
+
+        svg.appendChild(svgEl('circle', {
+          cx: sunX, cy: sunY, r: 14 + pshNorm * 4,
+          fill: '#FFD37A', 'fill-opacity': '0.45'
+        }));
+        svg.appendChild(svgEl('circle', {
+          cx: sunX, cy: sunY, r: 8,
+          fill: '#F5A524', stroke: '#FFFFFF', 'stroke-width': 2
+        }));
+
+        // Label cleanly BELOW the sun icon
+        var sunTag = svgEl('text', {
+          x: sunX, y: sunY + 30,
+          'text-anchor': 'middle',
+          'font-size': 11,
+          'font-weight': 700,
+          fill: '#B45309'
+        });
+        sunTag.textContent = s.city + ' - ' + s.peakSunHours.toFixed(1) + ' PSH';
+        svg.appendChild(sunTag);
+
+        var roofFill = s.shading === 'Heavy' ? '#CBD5E1' : (s.shading === 'Light' ? '#DCE4EE' : '#E8EEF5');
+        var roofStroke = res.orientationFactor >= 0.90 ? '#94A3B8' : '#64748B';
+
+        var areaNorm = Math.max(0, Math.min(1, (Math.log10(Math.max(40, s.area)) - 1.6) / 2.2));
+        var roofW = Math.round(176 + areaNorm * 68);
+        var roofH = Math.round(108 + areaNorm * 40);
+        var rx = cx - roofW / 2;
+        var ry = cy - roofH / 2 - 12;
+
+        svg.appendChild(svgEl('rect', {
+          x: rx + 4, y: ry + 4, width: roofW, height: roofH, rx: 8,
+          fill: '#94A3B8', 'fill-opacity': '0.22'
+        }));
+        svg.appendChild(svgEl('rect', {
+          x: rx, y: ry, width: roofW, height: roofH, rx: 8,
+          fill: roofFill, stroke: roofStroke, 'stroke-width': 1.75
+        }));
+
+        var scaleLinear = Math.sqrt(Math.max(10, Math.min(100, s.usableShare)) / 100);
+        var padMin = 10;
+        var useW = Math.max(40, (roofW - padMin * 2) * scaleLinear);
+        var useH = Math.max(30, (roofH - padMin * 2) * scaleLinear);
+        var ux = cx - useW / 2;
+        var uy = (ry + roofH / 2) - useH / 2;
+
+        svg.appendChild(svgEl('rect', {
+          x: ux, y: uy, width: useW, height: useH, rx: 4,
+          fill: '#FFFFFF', 'fill-opacity': '0.55',
+          stroke: '#94A3B8', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+        }));
+
+        var tiltScale = Math.max(0.68, Math.cos((s.tilt || 0) * Math.PI / 180));
+        var cols = Math.max(2, Math.min(10, Math.round(useW / 22)));
+        var rows = Math.max(2, Math.min(6, Math.round(useH / 22)));
+        var cellGap = 3;
+        var cellW = (useW - cellGap * (cols + 1)) / cols;
+        var cellH = ((useH - cellGap * (rows + 1)) / rows) * tiltScale;
+        var rowStep = (useH - cellGap) / rows;
+
+        var yieldScore = res.orientationFactor * res.shadingFactor;
+        var panelFill = yieldScore >= 0.88 ? '#1E293B' : (yieldScore >= 0.72 ? '#334155' : '#475569');
+        var panelAccent = yieldScore >= 0.88 ? '#F5A524' : '#94A3B8';
+
+        var panelGroup = svgEl('g');
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var px = ux + cellGap + c * (cellW + cellGap);
+            var py = uy + cellGap + r * rowStep + (rowStep - cellGap - cellH) / 2;
+            panelGroup.appendChild(svgEl('rect', {
+              x: px.toFixed(1),
+              y: py.toFixed(1),
+              width: Math.max(4, cellW).toFixed(1),
+              height: Math.max(4, cellH).toFixed(1),
+              rx: 1.5,
+              fill: panelFill,
+              stroke: panelAccent,
+              'stroke-width': 0.75
+            }));
+          }
+        }
+        svg.appendChild(panelGroup);
+
+        if (s.shading === 'Light' || s.shading === 'Heavy') {
+          var shadeRatio = s.shading === 'Heavy' ? 0.42 : 0.22;
+          svg.appendChild(svgEl('rect', {
+            x: rx, y: ry,
+            width: Math.round(roofW * shadeRatio),
+            height: roofH,
+            rx: 6,
+            fill: '#0F172A',
+            'fill-opacity': s.shading === 'Heavy' ? '0.32' : '0.16'
+          }));
+        }
+
+        var arrowRad = (azDeg - 90) * Math.PI / 180;
+        var ax1 = cx + Math.cos(arrowRad) * (Math.min(useW, useH) * 0.22);
+        var ay1 = (ry + roofH / 2) + Math.sin(arrowRad) * (Math.min(useW, useH) * 0.22);
+        var ax2 = cx + Math.cos(arrowRad) * (Math.max(roofW, roofH) * 0.56);
+        var ay2 = (ry + roofH / 2) + Math.sin(arrowRad) * (Math.max(roofW, roofH) * 0.56);
+        svg.appendChild(svgEl('line', {
+          x1: ax1.toFixed(1), y1: ay1.toFixed(1), x2: ax2.toFixed(1), y2: ay2.toFixed(1),
+          stroke: '#F5A524', 'stroke-width': 2.5, 'stroke-linecap': 'round'
+        }));
+        svg.appendChild(svgEl('circle', {
+          cx: ax2.toFixed(1), cy: ay2.toFixed(1), r: 3.5,
+          fill: '#F5A524'
+        }));
+
+        // Compass Rose
+        var compX = 500, compY = 54, compR = 30;
+        svg.appendChild(svgEl('circle', {
+          cx: compX, cy: compY, r: compR,
+          fill: '#FFFFFF', stroke: '#CBD5E1', 'stroke-width': 1.25
+        }));
+        var cardinals = [
+          { t: 'N', x: compX, y: compY - 17, col: '#0F172A' },
+          { t: 'S', x: compX, y: compY + 23, col: '#B45309' },
+          { t: 'E', x: compX + 19, y: compY + 4, col: '#64748B' },
+          { t: 'W', x: compX - 19, y: compY + 4, col: '#64748B' }
+        ];
+        cardinals.forEach(function (cd) {
+          var ct = svgEl('text', {
+            x: cd.x, y: cd.y,
+            'text-anchor': 'middle',
+            'font-size': 10,
+            'font-weight': 700,
+            fill: cd.col
+          });
+          ct.textContent = cd.t;
+          svg.appendChild(ct);
+        });
+        var cpx = compX + Math.cos(arrowRad) * 11;
+        var cpy = compY + Math.sin(arrowRad) * 11;
+        svg.appendChild(svgEl('line', {
+          x1: compX, y1: compY, x2: cpx.toFixed(1), y2: cpy.toFixed(1),
+          stroke: '#F5A524', 'stroke-width': 2.5, 'stroke-linecap': 'round'
+        }));
+        svg.appendChild(svgEl('circle', { cx: compX, cy: compY, r: 2.5, fill: '#0F172A' }));
+
+        var usableM2 = Math.round(s.area * s.usableShare / 100);
+        els.roofVisualBadge.textContent = s.orientation + ' · ' + s.tilt + '° tilt';
+        els.roofVisualCaption.textContent =
+          usableM2.toLocaleString('en-US') + ' m² usable · ' +
+          res.panels.toLocaleString('en-US') + ' panels · Orientation loss: ' + res.orientationLossPct + '%';
+
+        svg.setAttribute('aria-label',
+          'Top-down roof layout for ' + s.city + ': ' + usableM2 + ' square meters usable area, ' +
+          res.panels + ' panels facing ' + s.orientation + ' at ' + s.tilt + ' degrees tilt with ' +
+          s.shading.toLowerCase() + ' shading.');
+      }
+
+      /* =========================================================
+       * Charts: Monthly (tight Y-axis) & Cash-Flow (rounded zero-anchored ticks)
+       * ========================================================= */
+      function niceMonthlyTop(rawMax) {
+        if (!rawMax || rawMax <= 0) return { step: 1000, max: 3000 };
+        var targetMax = rawMax * 1.06;
+        var roughStep = targetMax / 4;
+        var mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+        var norm = roughStep / mag;
+        var niceMult = norm <= 1 ? 1 : norm <= 1.5 ? 1.5 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 3 ? 3 : norm <= 4 ? 4 : norm <= 5 ? 5 : norm <= 6 ? 6 : norm <= 8 ? 8 : 10;
+        var step = niceMult * mag;
+        var max = Math.ceil(targetMax / step) * step;
+        return { step: step, max: max };
+      }
+
+      function renderMonthlyChart(series) {
+        var svg = els.monthlySvg;
+        var W = 680, H = 280;
+        var pad = { top: 20, right: 16, bottom: 34, left: 60 };
+        var plotW = W - pad.left - pad.right;
+        var plotH = H - pad.top - pad.bottom;
+
+        var rawMax = 0;
+        for (var i = 0; i < series.length; i++) {
+          if (series[i].production > rawMax) rawMax = series[i].production;
+          if (series[i].consumption > rawMax) rawMax = series[i].consumption;
+        }
+
+        var scale = niceMonthlyTop(rawMax);
+        var maxVal = scale.max;
+        var ticks = [];
+        for (var tv = 0; tv <= maxVal + 0.5; tv += scale.step) {
+          ticks.push(tv);
+        }
+
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        ticks.forEach(function (t, idx) {
+          var y = pad.top + plotH - (t / maxVal) * plotH;
+          if (idx > 0) {
+            svg.appendChild(svgEl('line', {
+              x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+              stroke: '#E2E8F0', 'stroke-width': 1
+            }));
+          }
+          var lbl = svgEl('text', {
+            x: pad.left - 8, y: y + 4,
+            'text-anchor': 'end',
+            'font-size': 11,
+            'font-family': 'inherit',
+            fill: '#64748B'
+          });
+          lbl.textContent = Math.round(t).toLocaleString('en-US');
+          svg.appendChild(lbl);
+        });
+
+        var yUnit = svgEl('text', {
+          x: pad.left - 8, y: pad.top - 6,
+          'text-anchor': 'end',
+          'font-size': 10,
+          'font-weight': 600,
+          fill: '#64748B'
+        });
+        yUnit.textContent = 'kWh';
+        svg.appendChild(yUnit);
+
+        var baseY = pad.top + plotH;
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: baseY, x2: W - pad.right, y2: baseY,
+          stroke: '#CBD5E1', 'stroke-width': 1
+        }));
+
+        var slotW = plotW / 12;
+        var barW = Math.min(18, slotW * 0.34);
+        var gap = 3;
+        var consBarLayer = svgEl('g', { 'class': 'cons-bar-layer' });
+        var prodBarLayer = svgEl('g');
+        var consLinePoints = [];
+        var hitLayer = svgEl('g');
+
+        series.forEach(function (d, idx) {
+          var cx = pad.left + idx * slotW + slotW / 2;
+          var pH = (d.production / maxVal) * plotH;
+          var cH = (d.consumption / maxVal) * plotH;
+
+          prodBarLayer.appendChild(svgEl('rect', {
+            x: cx - barW - gap / 2,
+            y: baseY - pH,
+            width: barW,
+            height: Math.max(0, pH),
+            rx: 3,
+            fill: '#F5A524',
+            'class': els._barsAnimatedOnce ? '' : 'bar-anim'
+          }));
+
+          consBarLayer.appendChild(svgEl('rect', {
+            x: cx + gap / 2,
+            y: baseY - cH,
+            width: barW,
+            height: Math.max(0, cH),
+            rx: 3,
+            fill: '#475569',
+            'class': els._barsAnimatedOnce ? '' : 'bar-anim'
+          }));
+
+          consLinePoints.push(cx.toFixed(1) + ',' + (baseY - cH).toFixed(1));
+
+          var mLbl = svgEl('text', {
+            x: cx, y: baseY + 18,
+            'text-anchor': 'middle',
+            'font-size': 11,
+            'font-weight': 600,
+            fill: '#475569'
+          });
+          mLbl.textContent = d.month;
+          svg.appendChild(mLbl);
+
+          var hit = svgEl('rect', {
+            x: pad.left + idx * slotW,
+            y: pad.top,
+            width: slotW,
+            height: plotH,
+            fill: 'transparent',
+            style: 'cursor: crosshair;'
+          });
+          (function (item, centerX, topY) {
+            var show = function () {
+              var diff = Math.round(item.diff);
+              var diffTxt = diff >= 0
+                ? ('+' + diff.toLocaleString('en-US') + ' kWh surplus')
+                : (Math.abs(diff).toLocaleString('en-US') + ' kWh shortfall');
+              els.monthlyTooltip.innerHTML =
+                '<strong>' + item.month + '</strong> · Prod: ' + formatKwh(item.production) +
+                ' · Bill: ' + formatKwh(item.consumption) + ' · ' + diffTxt;
+              var rect = els.monthlyChartStage.getBoundingClientRect();
+              var px = (centerX / W) * rect.width;
+              var py = (topY / H) * rect.height;
+              els.monthlyTooltip.style.left = Math.max(8, Math.min(rect.width - 240, px - 100)) + 'px';
+              els.monthlyTooltip.style.top = Math.max(0, py - 38) + 'px';
+              els.monthlyTooltip.classList.add('visible');
+            };
+            hit.addEventListener('mouseenter', show);
+            hit.addEventListener('click', show);
+            hit.addEventListener('mouseleave', function () {
+              els.monthlyTooltip.classList.remove('visible');
+            });
+          })(d, cx, Math.min(baseY - pH, baseY - cH));
+          hitLayer.appendChild(hit);
+        });
+
+        svg.appendChild(prodBarLayer);
+        svg.appendChild(consBarLayer);
+
+        var consLineLayer = svgEl('g', { 'class': 'cons-line-layer' });
+        consLineLayer.appendChild(svgEl('polyline', {
+          points: consLinePoints.join(' '),
+          fill: 'none',
+          stroke: '#0F172A',
+          'stroke-width': 2,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        }));
+        series.forEach(function (d, idx) {
+          var cx = pad.left + idx * slotW + slotW / 2;
+          var cy = baseY - (d.consumption / maxVal) * plotH;
+          consLineLayer.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: 2.8,
+            fill: '#FFFFFF', stroke: '#0F172A', 'stroke-width': 1.5
+          }));
+        });
+        svg.appendChild(consLineLayer);
+        svg.appendChild(hitLayer);
+
+        els._barsAnimatedOnce = true;
+
+        var totalProd = series.reduce(function (a, b) { return a + b.production; }, 0);
+        var totalCons = series.reduce(function (a, b) { return a + b.consumption; }, 0);
+        svg.setAttribute('aria-label',
+          'Monthly production versus consumption bar chart. Yearly production ' +
+          formatKwh(totalProd) + ' compared against yearly consumption ' + formatKwh(totalCons) + '.');
+
+        els.monthlySrBody.innerHTML = series.map(function (d) {
+          return '<tr><td>' + d.month + '</td><td>' + Math.round(d.production) + '</td><td>' +
+            Math.round(d.consumption) + '</td><td>' + Math.round(d.diff) + '</td></tr>';
+        }).join('');
+      }
+
+      function buildZeroAnchoredTicks(minVal, maxVal) {
+        var negAbs = Math.max(0, -minVal);
+        var posAbs = Math.max(0, maxVal);
+        var totalSpan = (negAbs + posAbs) || 100000;
+        var roughStep = totalSpan / 4.5;
+        var mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+        var norm = roughStep / mag;
+        var niceMult = norm <= 1 ? 1 : norm <= 1.5 ? 1.5 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 3.5 ? 3 : norm <= 5 ? 5 : norm <= 7.5 ? 7 : 10;
+        var step = niceMult * mag;
+        var negSteps = Math.max(1, Math.ceil(negAbs / step));
+        var posSteps = Math.max(1, Math.ceil(posAbs / step));
+        var ticks = [];
+        for (var i = -negSteps; i <= posSteps; i++) {
+          ticks.push(i * step);
+        }
+        return {
+          ticks: ticks,
+          minTick: -negSteps * step,
+          maxTick: posSteps * step
+        };
+      }
+
+      function formatAxisEgp(val) {
+        if (Math.abs(val) < 1) return '0';
+        var sign = val < 0 ? '-' : '';
+        var abs = Math.abs(val);
+        if (abs >= 1000000) {
+          var m = abs / 1000000;
+          return sign + (Math.abs(m - Math.round(m)) < 0.05 ? m.toFixed(0) : m.toFixed(1)) + 'M';
+        }
+        if (abs >= 1000) {
+          return sign + Math.round(abs / 1000) + 'k';
+        }
+        return sign + Math.round(abs);
+      }
+
+      function renderCashFlowChart(cf, res, s) {
+        var svg = els.cashflowSvg;
+        var W = 680, H = 280;
+        var pad = { top: 22, right: 20, bottom: 34, left: 68 };
+        var plotW = W - pad.left - pad.right;
+        var plotH = H - pad.top - pad.bottom;
+
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        var pts = cf.points;
+        var minCum = 0, maxCum = 0;
+        pts.forEach(function (p) {
+          if (p.cumulative < minCum) minCum = p.cumulative;
+          if (p.cumulative > maxCum) maxCum = p.cumulative;
+        });
+        if (maxCum <= 0) maxCum = Math.max(100000, Math.abs(minCum) * 0.25);
+        if (minCum >= 0) minCum = -100000;
+
+        var axis = buildZeroAnchoredTicks(minCum, maxCum);
+        var minT = axis.minTick;
+        var maxT = axis.maxTick;
+        var range = maxT - minT;
+
+        var yOf = function (v) {
+          return pad.top + ((maxT - v) / range) * plotH;
+        };
+        var xOf = function (yr) {
+          return pad.left + (yr / s.systemLife) * plotW;
+        };
+
+        axis.ticks.forEach(function (val) {
+          var gy = yOf(val);
+          var isZero = Math.abs(val) < 1;
+          if (!isZero) {
+            svg.appendChild(svgEl('line', {
+              x1: pad.left, y1: gy, x2: W - pad.right, y2: gy,
+              stroke: '#F1F5F9', 'stroke-width': 1
+            }));
+          }
+          var lbl = svgEl('text', {
+            x: pad.left - 8, y: gy + 4,
+            'text-anchor': 'end',
+            'font-size': 11,
+            'font-weight': isZero ? 700 : 400,
+            fill: isZero ? '#0F172A' : '#64748B'
+          });
+          lbl.textContent = formatAxisEgp(val);
+          svg.appendChild(lbl);
+        });
+
+        var zeroY = yOf(0);
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: zeroY, x2: W - pad.right, y2: zeroY,
+          stroke: '#94A3B8', 'stroke-width': 1.25, 'stroke-dasharray': '4 4'
+        }));
+
+        var lineD = pts.map(function (p, idx) {
+          return (idx === 0 ? 'M' : 'L') + xOf(p.year).toFixed(1) + ' ' + yOf(p.cumulative).toFixed(1);
+        }).join(' ');
+        var areaD = lineD + ' L' + xOf(s.systemLife).toFixed(1) + ' ' + zeroY.toFixed(1) +
+          ' L' + xOf(0).toFixed(1) + ' ' + zeroY.toFixed(1) + ' Z';
+
+        svg.appendChild(svgEl('path', {
+          d: areaD,
+          fill: '#FFD37A',
+          'fill-opacity': '0.35'
+        }));
+        svg.appendChild(svgEl('path', {
+          d: lineD,
+          fill: 'none',
+          stroke: '#F5A524',
+          'stroke-width': 2.25,
+          'stroke-linejoin': 'round',
+          'stroke-linecap': 'round'
+        }));
+
+        var xTicks = [0, Math.round(s.systemLife * 0.2), Math.round(s.systemLife * 0.4),
+          Math.round(s.systemLife * 0.6), Math.round(s.systemLife * 0.8), s.systemLife];
+        xTicks.forEach(function (yr, idx) {
+          var tx = xOf(yr);
+          var xl = svgEl('text', {
+            x: tx, y: H - 10,
+            'text-anchor': idx === 0 ? 'start' : (idx === xTicks.length - 1 ? 'end' : 'middle'),
+            'font-size': 11,
+            'font-weight': 600,
+            fill: '#64748B'
+          });
+          xl.textContent = yr + ' yr';
+          svg.appendChild(xl);
+        });
+
+        if (cf.crossX !== null && res.paybackYears !== null && res.paybackYears <= s.systemLife) {
+          var bx = xOf(cf.crossX);
+          svg.appendChild(svgEl('circle', {
+            cx: bx, cy: zeroY, r: 5,
+            fill: '#0F172A', stroke: '#FFFFFF', 'stroke-width': 2
+          }));
+
+          var pbText = 'Payback: ' + formatPayback(res.paybackYears);
+          var nearRight = bx > W - 190;
+          var nearBottom = zeroY > pad.top + plotH - 38;
+          var labelX = nearRight ? bx - 12 : bx + 12;
+          var labelY = nearBottom ? zeroY - 18 : (nearRight ? zeroY - 18 : zeroY + 24);
+          var anchor = nearRight ? 'end' : 'start';
+
+          var pbLabel = svgEl('text', {
+            x: labelX,
+            y: labelY,
+            'text-anchor': anchor,
+            'font-size': 12,
+            'font-weight': 700,
+            fill: '#0F172A',
+            stroke: '#FFFFFF',
+            'stroke-width': 4,
+            'paint-order': 'stroke'
+          });
+          pbLabel.textContent = pbText;
+          svg.appendChild(pbLabel);
+        }
+
+        var hoverLine = svgEl('line', {
+          x1: 0, y1: pad.top, x2: 0, y2: pad.top + plotH,
+          stroke: '#CBD5E1', 'stroke-width': 1, visibility: 'hidden'
+        });
+        var hoverDot = svgEl('circle', {
+          cx: 0, cy: 0, r: 4,
+          fill: '#F5A524', stroke: '#0F172A', 'stroke-width': 1.5, visibility: 'hidden'
+        });
+        svg.appendChild(hoverLine);
+        svg.appendChild(hoverDot);
+
+        var hit = svgEl('rect', {
+          x: pad.left, y: pad.top, width: plotW, height: plotH,
+          fill: 'transparent', style: 'cursor: crosshair;'
+        });
+        var handleMove = function (evt) {
+          var rect = els.cashflowChartStage.getBoundingClientRect();
+          var clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+          var svgX = ((clientX - rect.left) / rect.width) * W;
+          var yr = Math.round(((svgX - pad.left) / plotW) * s.systemLife);
+          yr = Math.max(0, Math.min(s.systemLife, yr));
+          var pt = pts[yr];
+          var px = xOf(pt.year);
+          var py = yOf(pt.cumulative);
+          hoverLine.setAttribute('x1', px);
+          hoverLine.setAttribute('x2', px);
+          hoverLine.setAttribute('visibility', 'visible');
+          hoverDot.setAttribute('cx', px);
+          hoverDot.setAttribute('cy', py);
+          hoverDot.setAttribute('visibility', 'visible');
+
+          els.cashflowTooltip.innerHTML =
+            '<strong>Year ' + pt.year + '</strong> · Cum: ' + formatCurrency(pt.cumulative) +
+            (pt.year > 0 ? ' · Year net: ' + formatCurrency(pt.annualNet) : ' · Initial cost');
+          var domX = (px / W) * rect.width;
+          var domY = (py / H) * rect.height;
+          els.cashflowTooltip.style.left = Math.max(8, Math.min(rect.width - 240, domX - 110)) + 'px';
+          els.cashflowTooltip.style.top = Math.max(0, domY - 40) + 'px';
+          els.cashflowTooltip.classList.add('visible');
+        };
+        hit.addEventListener('mousemove', handleMove);
+        hit.addEventListener('touchstart', handleMove, { passive: true });
+        hit.addEventListener('mouseleave', function () {
+          hoverLine.setAttribute('visibility', 'hidden');
+          hoverDot.setAttribute('visibility', 'hidden');
+          els.cashflowTooltip.classList.remove('visible');
+        });
+        svg.appendChild(hit);
+
+        var endCum = pts[pts.length - 1].cumulative;
+        svg.setAttribute('aria-label',
+          'Cumulative net cash flow over ' + s.systemLife + ' years starting at minus ' +
+          formatCurrency(res.totalCost) + ' and ending at ' + formatCurrency(endCum) +
+          (res.paybackYears !== null ? ', breaking even at ' + formatPayback(res.paybackYears) : '') + '.');
+      }
+
+      /* =========================================================
+       * KPI Count-up Animation
+       * ========================================================= */
+      function stopAnimations() {
+        for (var k in els._animRafs) {
+          if (Object.prototype.hasOwnProperty.call(els._animRafs, k) && els._animRafs[k]) {
+            cancelAnimationFrame(els._animRafs[k]);
+            els._animRafs[k] = null;
+          }
+        }
+      }
+
+      function animateValue(key, el, targetNum, formatter) {
+        if (targetNum === null || !Number.isFinite(targetNum)) {
+          el.textContent = '—';
+          return;
+        }
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var prev = els._lastAnimatedVals ? els._lastAnimatedVals[key] : null;
+        var largeDelta = prev === null || prev === undefined ||
+          (Math.abs(targetNum - prev) / Math.max(1, Math.abs(prev)) > 0.10);
+
+        if (reduced || !largeDelta) {
+          el.textContent = formatter(targetNum);
+          return;
+        }
+
+        var startVal = prev !== null && prev !== undefined && Number.isFinite(prev) ? prev : 0;
+        var duration = 400;
+        var startTime = performance.now();
+
+        function step(now) {
+          var t = Math.min(1, (now - startTime) / duration);
+          var eased = 1 - Math.pow(1 - t, 3);
+          var current = startVal + (targetNum - startVal) * eased;
+          el.textContent = formatter(current);
+          if (t < 1) {
+            els._animRafs[key] = requestAnimationFrame(step);
+          } else {
+            el.textContent = formatter(targetNum);
+            els._animRafs[key] = null;
+          }
+        }
+        els._animRafs[key] = requestAnimationFrame(step);
+      }
+
+      /* =========================================================
+       * Render
+       * ========================================================= */
+      function render() {
+        var s = window.state;
+        var isEmpty = els._isEmpty;
+        var hasInvalid = els._hasInvalid;
+
+        els.resultsPanel.classList.toggle('is-dimmed', hasInvalid);
+        els.resultsPanel.classList.toggle('is-empty', isEmpty);
+
+        els.tiltValDisplay.textContent = s.tilt + '°';
+
+        var sf = SHADING_FACTORS[s.shading] != null ? SHADING_FACTORS[s.shading] : 1.0;
+        els.shadingFactorCopy.textContent = 'Shading factor: ' + sf.toFixed(2);
+        els.effectivePrNote.textContent = 'Effective PR with shading: ' + (s.performanceRatio * sf).toFixed(2);
+
+        els.pshModeChip.textContent = s.pshManual ? 'edited' : 'auto';
+        els.pshModeChip.classList.toggle('is-edited', s.pshManual);
+
+        if (isEmpty) {
+          els.emptyBanner.classList.remove('hidden');
+          els.verdictBox.classList.add('hidden');
+          els.surplusNote.classList.add('hidden');
+          els.kpiSizeVal.textContent = '—'; els.kpiSizeUnit.textContent = 'kWp'; els.kpiSizeCap.textContent = '—';
+          els.kpiProdVal.textContent = '—'; els.kpiProdUnit.textContent = 'kWh'; els.kpiProdCap.textContent = '—';
+          els.kpiSavVal.textContent = '—'; els.kpiSavUnit.textContent = 'EGP'; els.kpiSavCap.textContent = '—';
+          els.kpiPayVal.textContent = '—'; els.kpiPayUnit.textContent = ''; els.kpiPayCap.textContent = '—';
+          els.kpiCo2Val.textContent = '—'; els.kpiCo2Unit.textContent = 't/yr'; els.kpiCo2Cap.textContent = '—';
+          els.kpiLifeVal.textContent = '—'; els.kpiLifeUnit.textContent = 'EGP'; els.kpiLifeCap.textContent = '—';
+          els.metaOrientLoss.textContent = 'Orientation loss: —';
+          els.metaBillCov.textContent = 'Bill coverage: —';
+          els.metaCapex.textContent = 'System cost: —';
+          return;
+        }
+
+        els.emptyBanner.classList.add('hidden');
+        els.verdictBox.classList.remove('hidden');
+
+        var res = hasInvalid && els._lastValidResult ? els._lastValidResult : calculate(s);
+        if (!hasInvalid) {
+          els._lastValidResult = res;
+        }
+
+        renderRoofVisual(s, res);
+
+        var v = verdictFor(res);
+        els.verdictBox.setAttribute('data-tone', v.tone);
+        els.verdictBadge.textContent = v.label;
+        els.verdictReasonShort.textContent = v.copy;
+
+        if (res.annualConsumption <= 0) {
+          els.verdictPlainSummary.textContent =
+            'A ' + res.kwp.toFixed(1) + ' kWp system generates about ' + formatKwh(res.productionYear) + ' a year, with no bill entered to offset.';
+        } else if (res.paybackYears === null) {
+          els.verdictPlainSummary.textContent =
+            'A ' + res.kwp.toFixed(1) + ' kWp system generates about ' + formatKwh(res.productionYear) + ' a year, but net savings are zero or negative.';
+        } else {
+          els.verdictPlainSummary.textContent =
+            'A ' + res.kwp.toFixed(1) + ' kWp system saves about ' + formatCurrency(res.savingsYear) +
+            ' a year and pays back in ' + formatPlainPayback(res.paybackYears) + '.';
+        }
+
+        if (res.annualConsumption > 0 && res.productionYear > res.annualConsumption) {
+          var ratio = res.productionYear / res.annualConsumption;
+          els.surplusNote.textContent = 'The roof produces ' + ratio.toFixed(1) + 'x the bill. The surplus needs a net-metering agreement.';
+          els.surplusNote.classList.remove('hidden');
+        } else {
+          els.surplusNote.classList.add('hidden');
+        }
+
+        // Six KPI Cards
+        animateValue('kwp', els.kpiSizeVal, res.kwp, function (n) { return n.toFixed(1); });
+        els.kpiSizeUnit.textContent = 'kWp';
+        els.kpiSizeCap.textContent = res.panels.toLocaleString('en-US') + ' panels × ' + s.panelRating + ' W';
+
+        animateValue('prod', els.kpiProdVal, res.productionYear, function (n) { return Math.round(n).toLocaleString('en-US'); });
+        els.kpiProdUnit.textContent = 'kWh';
+        els.kpiProdCap.textContent = 'about ' + Math.round(res.productionYear / 12).toLocaleString('en-US') + ' kWh per month';
+
+        if (res.annualConsumption <= 0) {
+          els.kpiSavVal.textContent = '—';
+          els.kpiSavUnit.textContent = '';
+          els.kpiSavCap.textContent = 'no consumption entered';
+        } else {
+          animateValue('sav', els.kpiSavVal, res.savingsYear, function (n) { return Math.round(n).toLocaleString('en-US'); });
+          els.kpiSavUnit.textContent = 'EGP';
+          var covPct = Math.round(res.billCoverage * 100);
+          if (res.surplusKwh > 0) {
+            els.kpiSavCap.textContent = 'covers ' + covPct + ' percent of the bill, surplus ' + formatKwh(res.surplusKwh);
+          } else {
+            els.kpiSavCap.textContent = 'covers ' + covPct + ' percent of the bill';
+          }
+        }
+
+        if (res.paybackYears === null) {
+          els.kpiPayVal.textContent = '—';
+          els.kpiPayUnit.textContent = '';
+        } else {
+          animateValue('pay', els.kpiPayVal, res.paybackYears, function (n) { return formatPayback(n); });
+          els.kpiPayUnit.textContent = '';
+        }
+        els.kpiPayCap.textContent = 'over a ' + s.systemLife + '-year system life';
+
+        animateValue('co2', els.kpiCo2Val, res.co2Tons, function (n) { return formatCo2(n); });
+        els.kpiCo2Unit.textContent = 't/yr';
+        els.kpiCo2Cap.textContent = 'about ' + Math.round(res.co2Tons * s.systemLife).toLocaleString('en-US') + ' t over ' + s.systemLife + ' years';
+
+        if (res.annualConsumption <= 0) {
+          els.kpiLifeVal.textContent = '—';
+          els.kpiLifeUnit.textContent = '';
+        } else {
+          if (Math.abs(res.lifetimeNet) >= 1000000) {
+            animateValue('life', els.kpiLifeVal, res.lifetimeNet / 1000000, function (n) { return n.toFixed(1); });
+            els.kpiLifeUnit.textContent = 'M EGP';
+          } else {
+            animateValue('life', els.kpiLifeVal, res.lifetimeNet, function (n) { return Math.round(n).toLocaleString('en-US'); });
+            els.kpiLifeUnit.textContent = 'EGP';
+          }
+        }
+        els.kpiLifeCap.textContent = (s.escalation > 0 ? s.escalation + '% tariff escalation, ' : "at today's prices, ") +
+          s.degradation + ' percent degradation';
+
+        els.metaOrientLoss.textContent = 'Orientation loss: ' + res.orientationLossPct + '%';
+        els.metaBillCov.textContent = 'Bill coverage: ' + (res.billCoverage !== null ? Math.round(res.billCoverage * 100) + '%' : '—');
+        els.metaCapex.textContent = 'System cost: ' + formatCurrency(res.totalCost);
+
+        els._lastAnimatedVals = {
+          kwp: res.kwp,
+          prod: res.productionYear,
+          sav: res.annualConsumption > 0 ? res.savingsYear : null,
+          pay: res.paybackYears,
+          co2: res.co2Tons,
+          life: res.annualConsumption > 0 ? (Math.abs(res.lifetimeNet) >= 1000000 ? res.lifetimeNet / 1000000 : res.lifetimeNet) : null
+        };
+
+        // Scenarios (open by default)
+        var scenarios = buildScenarios(s);
+        var map = [
+          { badge: els.scenConsBadge, size: els.scenConsSize, prod: els.scenConsProd, sav: els.scenConsSav, pay: els.scenConsPay, life: els.scenConsLife },
+          { badge: els.scenBaseBadge, size: els.scenBaseSize, prod: els.scenBaseProd, sav: els.scenBaseSav, pay: els.scenBasePay, life: els.scenBaseLife },
+          { badge: els.scenOptBadge, size: els.scenOptSize, prod: els.scenOptProd, sav: els.scenOptSav, pay: els.scenOptPay, life: els.scenOptLife }
+        ];
+        scenarios.forEach(function (sc, idx) {
+          var ui = map[idx];
+          ui.badge.textContent = sc.verdict.label;
+          ui.badge.setAttribute('data-tone', sc.verdict.tone);
+          ui.size.textContent = sc.res.kwp.toFixed(1) + ' kWp';
+          ui.prod.textContent = formatKwh(sc.res.productionYear);
+          ui.sav.textContent = sc.res.annualConsumption > 0 ? formatCurrency(sc.res.savingsYear) : '—';
+          ui.pay.textContent = formatPayback(sc.res.paybackYears);
+          var lf = formatLifetimeCurrency(sc.res.lifetimeNet);
+          ui.life.textContent = sc.res.annualConsumption > 0 ? (lf.num + ' ' + lf.unit) : '—';
+        });
+        var allAgree = scenarios[0].verdict.key === scenarios[1].verdict.key &&
+          scenarios[1].verdict.key === scenarios[2].verdict.key;
+        els.scenarioSummary.textContent = allAgree
+          ? 'The verdict holds across all three scenarios.'
+          : 'The verdict depends on the assumptions — worth a real survey.';
+
+        // Sensitivity Matrix (under Advanced details)
+        var sens = buildSensitivity(s);
+        var headHtml = '<tr><th>Cost \\ Sun</th>';
+        sens.pshSteps.forEach(function (pDelta) {
+          var pctLabel = (pDelta > 0 ? '+' : '') + Math.round(pDelta * 100) + '%';
+          var pshVal = (s.peakSunHours * (1 + pDelta)).toFixed(1);
+          headHtml += '<th scope="col">' + pctLabel + '<br><span style="font-weight:400;color:#64748B">' + pshVal + ' PSH</span></th>';
+        });
+        headHtml += '</tr>';
+        els.sensHead.innerHTML = headHtml;
+
+        var bodyHtml = '';
+        sens.rows.forEach(function (row) {
+          var rLabel = (row.cDelta > 0 ? '+' : '') + Math.round(row.cDelta * 100) + '%';
+          var costTxt = Math.round(row.costPerKwp).toLocaleString('en-US');
+          bodyHtml += '<tr><th scope="row" class="row-head">' + rLabel + ' <span style="font-weight:400;color:#64748B">(' + costTxt + ')</span></th>';
+          row.cells.forEach(function (cell) {
+            var valTxt = cell.payback !== null ? cell.payback.toFixed(1) + ' yr' : '—';
+            var cls = 'sens-cell tabular tone-' + cell.tone + (cell.isCurrent ? ' is-current' : '');
+            bodyHtml += '<td class="' + cls + '" title="Payback ' + valTxt + '">' + valTxt + '</td>';
+          });
+          bodyHtml += '</tr>';
+        });
+        els.sensBody.innerHTML = bodyHtml;
+        els.sensSummary.textContent = sens.summaryText;
+
+        // Charts
+        renderMonthlyChart(buildMonthlySeries(s, res));
+        renderCashFlowChart(buildCashFlow(s, res), res, s);
+
+        // Method list
+        var items = [
+          ['Peak sun hours', s.peakSunHours.toFixed(1) + ' h/day (' + (s.pshManual ? 'edited' : s.city) + ')'],
+          ['Performance ratio', s.performanceRatio.toFixed(2) + ' (eff. ' + res.effectivePR.toFixed(2) + ')'],
+          ['Orientation factor', res.orientationFactor.toFixed(2) + ' (' + s.orientation + ', ' + s.tilt + '°)'],
+          ['Area per kWp', s.areaPerKwp.toFixed(1) + ' m²/kWp'],
+          ['Panel rating', s.panelRating + ' W'],
+          ['CO2 factor', s.co2Factor.toFixed(2) + ' kg/kWh'],
+          ['System life', s.systemLife + ' years'],
+          ['Degradation', s.degradation.toFixed(1) + ' %/yr'],
+          ['Price escalation', s.escalation.toFixed(1) + ' %/yr'],
+          ['Maintenance cost', s.maintenance.toFixed(2) + ' % capex/yr']
+        ];
+        els.methodAssumptionsList.innerHTML = items.map(function (it) {
+          return '<div class="asum-row"><span class="asum-k">' + it[0] + '</span><span class="asum-v">' + it[1] + '</span></div>';
+        }).join('');
+      }
+
+      /* =========================================================
+       * Input Validation & State Synchronization
+       * ========================================================= */
+      var FIELD_RULES = [
+        { key: 'area', el: 'inputArea', err: 'areaError', hint: 'areaHint', min: 1, max: 50000, softMax: 10000, softMsg: 'Large roof. Check the grid connection.', unit: 'm²', requiredForCalc: true },
+        { key: 'usableShare', el: 'inputUsableNum', err: 'usableError', hint: 'usableHint', min: 10, max: 100, unit: '%' },
+        { key: 'monthlyConsumption', el: 'inputConsumption', err: 'consumptionError', hint: 'consumptionHint', min: 0, max: 500000, unit: 'kWh', requiredForCalc: true },
+        { key: 'price', el: 'inputPrice', err: 'priceError', hint: 'priceHint', min: 0.10, max: 20, unit: 'EGP/kWh' },
+        { key: 'installCostPerKwp', el: 'inputInstallCost', err: 'installCostError', hint: 'installCostHint', min: 5000, max: 80000, unit: 'EGP/kWp' },
+        { key: 'peakSunHours', el: 'asumPsh', err: 'asumPshErr', min: 3.0, max: 8.0, unit: 'PSH' },
+        { key: 'performanceRatio', el: 'asumPr', err: 'asumPrErr', min: 0.50, max: 0.95, unit: '' },
+        { key: 'areaPerKwp', el: 'asumAreaPerKwp', err: 'asumAreaPerKwpErr', min: 4.0, max: 8.0, unit: 'm²/kWp' },
+        { key: 'panelRating', el: 'asumPanel', err: 'asumPanelErr', min: 400, max: 700, unit: 'W' },
+        { key: 'co2Factor', el: 'asumCo2', err: 'asumCo2Err', min: 0.1, max: 1.0, unit: 'kg/kWh' },
+        { key: 'systemLife', el: 'asumLife', err: 'asumLifeErr', min: 10, max: 30, integer: true, unit: 'years' },
+        { key: 'degradation', el: 'asumDegrad', err: 'asumDegradErr', min: 0, max: 2, unit: '%/yr' },
+        { key: 'escalation', el: 'asumEsc', err: 'asumEscErr', min: 0, max: 15, unit: '%/yr' },
+        { key: 'maintenance', el: 'asumMaint', err: 'asumMaintErr', min: 0, max: 5, unit: '% capex' }
+      ];
+
+      function validateAndSync() {
+        var anyInvalid = false;
+        var anyRequiredEmpty = false;
+
+        FIELD_RULES.forEach(function (rule) {
+          var input = els[rule.el];
+          var errEl = els[rule.err];
+          var hintEl = rule.hint ? els[rule.hint] : null;
+          var raw = input.value.trim();
+
+          if (raw === '') {
+            if (rule.requiredForCalc) {
+              anyRequiredEmpty = true;
+              input.removeAttribute('aria-invalid');
+              errEl.classList.add('hidden');
+              if (hintEl) hintEl.classList.add('hidden');
+            } else {
+              anyInvalid = true;
+              input.setAttribute('aria-invalid', 'true');
+              errEl.textContent = 'Enter a value between ' + rule.min + ' and ' + rule.max + '.';
+              errEl.classList.remove('hidden');
+            }
+            return;
+          }
+
+          if (!/^-?\d+(\.\d+)?$/.test(raw)) {
+            anyInvalid = true;
+            input.setAttribute('aria-invalid', 'true');
+            errEl.textContent = 'Enter numbers only.';
+            errEl.classList.remove('hidden');
+            if (hintEl) hintEl.classList.add('hidden');
+            return;
+          }
+
+          var num = Number(raw);
+          if (!Number.isFinite(num) || num < 0) {
+            anyInvalid = true;
+            input.setAttribute('aria-invalid', 'true');
+            errEl.textContent = 'Negative values are not allowed.';
+            errEl.classList.remove('hidden');
+            if (hintEl) hintEl.classList.add('hidden');
+            return;
+          }
+
+          if (num < rule.min) {
+            anyInvalid = true;
+            input.setAttribute('aria-invalid', 'true');
+            errEl.textContent = 'Minimum is ' + rule.min.toLocaleString('en-US') + (rule.unit ? ' ' + rule.unit : '') + '.';
+            errEl.classList.remove('hidden');
+            if (hintEl) hintEl.classList.add('hidden');
+            return;
+          }
+
+          if (num > rule.max) {
+            num = rule.max;
+            input.value = String(num);
+            if (hintEl) {
+              hintEl.textContent = 'Clamped to maximum ' + rule.max.toLocaleString('en-US') + (rule.unit ? ' ' + rule.unit : '') + '.';
+              hintEl.classList.remove('hidden');
+            }
+            input.removeAttribute('aria-invalid');
+            errEl.classList.add('hidden');
+          } else {
+            input.removeAttribute('aria-invalid');
+            errEl.classList.add('hidden');
+            if (hintEl) {
+              if (rule.softMax && num > rule.softMax) {
+                hintEl.textContent = rule.softMsg;
+                hintEl.classList.remove('hidden');
+              } else {
+                hintEl.classList.add('hidden');
+              }
+            }
+          }
+
+          if (rule.integer) num = Math.round(num);
+          window.state[rule.key] = num;
+          if (rule.key === 'usableShare') {
+            els.inputUsableRange.value = String(Math.round(num / 5) * 5);
+          }
+        });
+
+        els._isEmpty = anyRequiredEmpty;
+        els._hasInvalid = anyInvalid;
+      }
+
+      function scheduleRecalc() {
+        stopAnimations();
+        clearTimeout(els._debounceTimer);
+        els._debounceTimer = setTimeout(function () {
+          validateAndSync();
+          render();
+        }, 120);
+      }
+
+      function setSegmentedValue(groupEl, value) {
+        var btns = groupEl.querySelectorAll('.seg-btn');
+        btns.forEach(function (btn) {
+          var active = btn.getAttribute('data-value') === value;
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+      }
+
+      function setupSegmented(groupEl, stateKey) {
+        var btns = Array.prototype.slice.call(groupEl.querySelectorAll('.seg-btn'));
+        btns.forEach(function (btn, idx) {
+          btn.addEventListener('click', function () {
+            window.state[stateKey] = btn.getAttribute('data-value');
+            setSegmentedValue(groupEl, window.state[stateKey]);
+            scheduleRecalc();
+          });
+          btn.addEventListener('keydown', function (e) {
+            var next = null;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % btns.length;
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + btns.length) % btns.length;
+            if (next !== null) {
+              e.preventDefault();
+              btns[next].focus();
+              btns[next].click();
+            }
+          });
+        });
+      }
+
+      function resetAllToDefaults() {
+        stopAnimations();
+        Object.assign(window.state, DEFAULTS);
+        els.inputArea.value = String(DEFAULTS.area);
+        els.inputUsableRange.value = String(DEFAULTS.usableShare);
+        els.inputUsableNum.value = String(DEFAULTS.usableShare);
+        els.inputTiltRange.value = String(DEFAULTS.tilt);
+        els.inputCity.value = DEFAULTS.city;
+        setSegmentedValue(els.orientationGroup, DEFAULTS.orientation);
+        setSegmentedValue(els.shadingGroup, DEFAULTS.shading);
+        els.inputConsumption.value = String(DEFAULTS.monthlyConsumption);
+        els.inputTariff.value = DEFAULTS.tariff;
+        els.inputPrice.value = DEFAULTS.price.toFixed(2);
+        els.inputInstallCost.value = String(DEFAULTS.installCostPerKwp);
+
+        els.asumPsh.value = DEFAULTS.peakSunHours.toFixed(1);
+        els.asumPr.value = DEFAULTS.performanceRatio.toFixed(2);
+        els.asumAreaPerKwp.value = String(DEFAULTS.areaPerKwp);
+        els.asumPanel.value = String(DEFAULTS.panelRating);
+        els.asumCo2.value = String(DEFAULTS.co2Factor);
+        els.asumLife.value = String(DEFAULTS.systemLife);
+        els.asumDegrad.value = String(DEFAULTS.degradation);
+        els.asumEsc.value = String(DEFAULTS.escalation);
+        els.asumMaint.value = String(DEFAULTS.maintenance);
+
+        els.resultsPanel.classList.remove('fade-reset');
+        void els.resultsPanel.offsetWidth;
+        els.resultsPanel.classList.add('fade-reset');
+
+        validateAndSync();
+        render();
+      }
+
+      /* =========================================================
+       * Wire Events
+       * ========================================================= */
+      FIELD_RULES.forEach(function (rule) {
+        els[rule.el].addEventListener('input', function () {
+          if (rule.key === 'peakSunHours') {
+            window.state.pshManual = true;
+          }
+          scheduleRecalc();
+        });
+      });
+
+      els.inputUsableRange.addEventListener('input', function () {
+        els.inputUsableNum.value = els.inputUsableRange.value;
+        scheduleRecalc();
+      });
+
+      els.inputTiltRange.addEventListener('input', function () {
+        window.state.tilt = Number(els.inputTiltRange.value);
+        els.tiltValDisplay.textContent = window.state.tilt + '°';
+        scheduleRecalc();
+      });
+
+      els.inputCity.addEventListener('change', function () {
+        var city = els.inputCity.value;
+        window.state.city = city;
+        if (!window.state.pshManual) {
+          var cityPsh = CITIES[city] || 5.6;
+          window.state.peakSunHours = cityPsh;
+          els.asumPsh.value = cityPsh.toFixed(1);
+        }
+        scheduleRecalc();
+      });
+
+      els.inputTariff.addEventListener('change', function () {
+        var tariff = els.inputTariff.value;
+        window.state.tariff = tariff;
+        var seed = TARIFF_PRICES[tariff] || '2.50';
+        els.inputPrice.value = seed;
+        window.state.price = Number(seed);
+        scheduleRecalc();
+      });
+
+      setupSegmented(els.orientationGroup, 'orientation');
+      setupSegmented(els.shadingGroup, 'shading');
+
+      els.advancedToggle.addEventListener('click', function () {
+        var open = els.advancedToggle.getAttribute('aria-expanded') === 'true';
+        els.advancedToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+        els.advancedBody.classList.toggle('hidden', open);
+      });
+
+      els.resetPshBtn.addEventListener('click', function () {
+        window.state.pshManual = false;
+        var cityPsh = CITIES[window.state.city] || 5.6;
+        window.state.peakSunHours = cityPsh;
+        els.asumPsh.value = cityPsh.toFixed(1);
+        scheduleRecalc();
+      });
+
+      document.querySelectorAll('[data-reset-asum]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-reset-asum');
+          window.state[key] = DEFAULTS[key];
+          var rule = FIELD_RULES.find(function (r) { return r.key === key; });
+          if (rule) {
+            els[rule.el].value = key === 'performanceRatio' ? DEFAULTS[key].toFixed(2) : String(DEFAULTS[key]);
+          }
+          scheduleRecalc();
+        });
+      });
+
+      els.resetAllAssumptionsBtn.addEventListener('click', function () {
+        window.state.pshManual = false;
+        var cityPsh = CITIES[window.state.city] || 5.6;
+        window.state.peakSunHours = cityPsh;
+        els.asumPsh.value = cityPsh.toFixed(1);
+
+        ['performanceRatio', 'areaPerKwp', 'panelRating', 'co2Factor', 'systemLife', 'degradation', 'escalation', 'maintenance'].forEach(function (k) {
+          window.state[k] = DEFAULTS[k];
+        });
+        els.asumPr.value = DEFAULTS.performanceRatio.toFixed(2);
+        els.asumAreaPerKwp.value = String(DEFAULTS.areaPerKwp);
+        els.asumPanel.value = String(DEFAULTS.panelRating);
+        els.asumCo2.value = String(DEFAULTS.co2Factor);
+        els.asumLife.value = String(DEFAULTS.systemLife);
+        els.asumDegrad.value = String(DEFAULTS.degradation);
+        els.asumEsc.value = String(DEFAULTS.escalation);
+        els.asumMaint.value = String(DEFAULTS.maintenance);
+        scheduleRecalc();
+      });
+
+      els.resetTriggerBtn.addEventListener('click', function () {
+        els.resetTriggerBtn.classList.add('hidden');
+        els.resetConfirmBox.classList.add('open');
+        els.resetConfirmBtn.focus();
+      });
+
+      els.resetCancelBtn.addEventListener('click', function () {
+        els.resetConfirmBox.classList.remove('open');
+        els.resetTriggerBtn.classList.remove('hidden');
+        els.resetTriggerBtn.focus();
+      });
+
+      els.resetConfirmBtn.addEventListener('click', function () {
+        els.resetConfirmBox.classList.remove('open');
+        els.resetTriggerBtn.classList.remove('hidden');
+        resetAllToDefaults();
+      });
+
+      els.copySummaryBtn.addEventListener('click', copySummary);
+      els.printSummaryBtn.addEventListener('click', printSummary);
+
+      window.addEventListener('scroll', function () {
+        var heroBottom = els.hero.getBoundingClientRect().bottom;
+        els.topbar.classList.toggle('scrolled', heroBottom < 64);
+      }, { passive: true });
+
+      window.calculate = calculate;
+      window.formatCurrency = formatCurrency;
+      window.formatKwh = formatKwh;
+      window.formatPayback = formatPayback;
+      window.verdictFor = verdictFor;
+      window.buildMonthlySeries = buildMonthlySeries;
+      window.buildCashFlow = buildCashFlow;
+      window.buildSensitivity = buildSensitivity;
+      window.buildScenarios = buildScenarios;
+      window.copySummary = copySummary;
+      window.printSummary = printSummary;
+
+      validateAndSync();
+      render();
+    })();
+  </script>
+</body>
+</html>
